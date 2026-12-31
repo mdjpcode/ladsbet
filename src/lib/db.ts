@@ -44,6 +44,12 @@ async function createRawClient(): Promise<DbClient> {
     };
   }
 
+  if (process.env.K_SERVICE || process.env.VERCEL) {
+    throw new Error(
+      "DATABASE_URL is not configured. Set your Neon or Supabase PostgreSQL connection string in Cloud Run environment variables."
+    );
+  }
+
   // Local embedded PostgreSQL (PGlite) for zero-config local dev & testing
   const { PGlite } = await import("@electric-sql/pglite");
   const dataDir = path.join(process.cwd(), "data", "ladsbet-pg");
@@ -183,7 +189,7 @@ async function initAndSeed(client: DbClient): Promise<void> {
   }
 
   // Save initial PINs locally in non-production (gitignored data/ folder) so the owner can distribute or test them
-  if (!process.env.VERCEL) {
+  if (!process.env.VERCEL && !process.env.K_SERVICE) {
     try {
       const pinsPath = path.join(process.cwd(), "data", "initial-pins.txt");
       fs.mkdirSync(path.dirname(pinsPath), { recursive: true });
