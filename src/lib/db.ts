@@ -114,8 +114,14 @@ const SCHEMA_STATEMENTS = [
     status TEXT NOT NULL DEFAULT 'NS',
     actual_score TEXT NOT NULL DEFAULT '',
     actual_scorers JSONB NOT NULL DEFAULT '[]'::jsonb,
+    own_goals JSONB NOT NULL DEFAULT '[]'::jsonb,
+    result_source TEXT NOT NULL DEFAULT 'manual',
+    manual_override BOOLEAN NOT NULL DEFAULT FALSE,
     UNIQUE(week_number, match_index)
   )`,
+  `ALTER TABLE fixtures ADD COLUMN IF NOT EXISTS own_goals JSONB NOT NULL DEFAULT '[]'::jsonb`,
+  `ALTER TABLE fixtures ADD COLUMN IF NOT EXISTS result_source TEXT NOT NULL DEFAULT 'manual'`,
+  `ALTER TABLE fixtures ADD COLUMN IF NOT EXISTS manual_override BOOLEAN NOT NULL DEFAULT FALSE`,
   `CREATE TABLE IF NOT EXISTS predictions (
     id SERIAL PRIMARY KEY,
     fixture_id INTEGER NOT NULL REFERENCES fixtures(id) ON DELETE CASCADE,
@@ -155,93 +161,110 @@ async function initAndSeed(client: DbClient): Promise<void> {
   }
   const activeSecret = process.env.SESSION_SECRET || secretRow.rows[0]?.value || "ladsbet-fallback-secret-change-in-prod";
 
-  // Check if already seeded
+  // 1. Seed players, teams, and initial squads once (seeded_v1)
   const seededCheck = await client.query<{ value: string }>(
     `SELECT value FROM app_settings WHERE key = 'seeded_v1'`
   );
-  if (seededCheck.rows.length > 0) {
+  if (seededCheck.rows.length === 0) {
+    const adminPlayerName = process.env.ADMIN_PLAYER_NAME || "Michael Power";
+    const adminBootstrapPin = process.env.ADMIN_PIN;
+    const generatedPins: Array<{ name: string; pin: string; isAdmin: boolean }> = [];
+
+    for (const playerName of seedData.players) {
+      const isAdmin = playerName === adminPlayerName;
+      const pin =
+        isAdmin && adminBootstrapPin && /^\d{6}$/.test(adminBootstrapPin)
+          ? adminBootstrapPin
+          : generateSecurePin();
+      const pinHash = hashPin(pin);
+      const pinEncrypted = encryptPin(pin, activeSecret);
+
+      await client.query<{ id: number }>(
+        `INSERT INTO players (name, pin_hash, pin_encrypted, is_admin)
+         VALUES ($1, $2, $3, $4)
+         ON CONFLICT (name) DO UPDATE SET is_admin = EXCLUDED.is_admin, pin_encrypted = COALESCE(players.pin_encrypted, EXCLUDED.pin_encrypted)
+         RETURNING id`,
+        [playerName, pinHash, pinEncrypted, isAdmin]
+      );
+      generatedPins.push({ name: playerName, pin, isAdmin });
+    }
+
+    // Save initial PINs locally in non-production (gitignored data/ folder) so the owner can distribute or test them
+    if (!process.env.VERCEL && !process.env.K_SERVICE) {
+      try {
+        const pinsPath = path.join(process.cwd(), "data", "initial-pins.txt");
+        fs.mkdirSync(path.dirname(pinsPath), { recursive: true });
+        const lines = [
+          "# Ladsbet 26/27 — Initial Generated 6-Digit PINs (DO NOT COMMIT)",
+          "# Regenerate any player's PIN anytime inside the Admin panel.",
+          "",
+          ...generatedPins.map(
+            (p) => `${p.name.padEnd(18, " ")} : ${p.pin}${p.isAdmin ? "  (ADMIN)" : ""}`
+          ),
+          "",
+        ];
+        fs.writeFileSync(pinsPath, lines.join("\n"), "utf8");
+      } catch {
+        // Ignore write errors in read-only environments
+      }
+    }
+
+    for (const team of seedData.teams) {
+      const tRes = await client.query<{ id: number }>(
+        `INSERT INTO teams (name, short_name, color, api_team_id)
+         VALUES ($1, $2, $3, $4)
+         ON CONFLICT (name) DO UPDATE SET short_name = EXCLUDED.short_name, color = EXCLUDED.color
+         RETURNING id`,
+        [team.name, team.shortName, team.color, team.apiTeamId]
+      );
+      const teamId = tRes.rows[0].id;
+      for (const sp of team.initialSquad) {
+        await client.query(
+          `INSERT INTO squad_players (team_id, name) VALUES ($1, $2) ON CONFLICT (team_id, name) DO NOTHING`,
+          [teamId, sp]
+        );
+      }
+    }
+
+    await client.query(
+      `INSERT INTO app_settings (key, value) VALUES ('seeded_v1', $1) ON CONFLICT (key) DO NOTHING`,
+      [new Date().toISOString()]
+    );
+  }
+
+  // 2. Idempotent WK1..WK19 spreadsheet import (runs on fresh DBs and upgrades earlier DBs)
+  const wk19Check = await client.query<{ value: string }>(
+    `SELECT value FROM app_settings WHERE key = 'seeded_wk19_v1'`
+  );
+  if (wk19Check.rows.length > 0) {
     return;
   }
 
-  // 1. Seed players with cryptographically random, non-guessable 6-digit PINs
-  const adminPlayerName = process.env.ADMIN_PLAYER_NAME || "Michael Power";
-  const adminBootstrapPin = process.env.ADMIN_PIN;
-  const generatedPins: Array<{ name: string; pin: string; isAdmin: boolean }> = [];
+  const playersRes = await client.query<{ id: number; name: string }>(
+    `SELECT id, name FROM players`
+  );
   const playerIdMap = new Map<string, number>();
-
-  for (const playerName of seedData.players) {
-    const isAdmin = playerName === adminPlayerName;
-    const pin = isAdmin && adminBootstrapPin && /^\d{6}$/.test(adminBootstrapPin)
-      ? adminBootstrapPin
-      : generateSecurePin();
-    const pinHash = hashPin(pin);
-    const pinEncrypted = encryptPin(pin, activeSecret);
-
-    const res = await client.query<{ id: number }>(
-      `INSERT INTO players (name, pin_hash, pin_encrypted, is_admin)
-       VALUES ($1, $2, $3, $4)
-       ON CONFLICT (name) DO UPDATE SET is_admin = EXCLUDED.is_admin, pin_encrypted = COALESCE(players.pin_encrypted, EXCLUDED.pin_encrypted)
-       RETURNING id`,
-      [playerName, pinHash, pinEncrypted, isAdmin]
-    );
-    playerIdMap.set(playerName, res.rows[0].id);
-    generatedPins.push({ name: playerName, pin, isAdmin });
+  for (const row of playersRes.rows) {
+    playerIdMap.set(row.name, row.id);
   }
 
-  // Save initial PINs locally in non-production (gitignored data/ folder) so the owner can distribute or test them
-  if (!process.env.VERCEL && !process.env.K_SERVICE) {
-    try {
-      const pinsPath = path.join(process.cwd(), "data", "initial-pins.txt");
-      fs.mkdirSync(path.dirname(pinsPath), { recursive: true });
-      const lines = [
-        "# Ladsbet 26/27 — Initial Generated 6-Digit PINs (DO NOT COMMIT)",
-        "# Regenerate any player's PIN anytime inside the Admin panel.",
-        "",
-        ...generatedPins.map(
-          (p) => `${p.name.padEnd(18, " ")} : ${p.pin}${p.isAdmin ? "  (ADMIN)" : ""}`
-        ),
-        "",
-      ];
-      fs.writeFileSync(pinsPath, lines.join("\n"), "utf8");
-    } catch {
-      // Ignore write errors in read-only environments
-    }
-  }
-
-  // 2. Seed teams and initial squad players
-  for (const team of seedData.teams) {
-    const tRes = await client.query<{ id: number }>(
-      `INSERT INTO teams (name, short_name, color, api_team_id)
-       VALUES ($1, $2, $3, $4)
-       ON CONFLICT (name) DO UPDATE SET short_name = EXCLUDED.short_name, color = EXCLUDED.color
-       RETURNING id`,
-      [team.name, team.shortName, team.color, team.apiTeamId]
-    );
-    const teamId = tRes.rows[0].id;
-    for (const sp of team.initialSquad) {
-      await client.query(
-        `INSERT INTO squad_players (team_id, name) VALUES ($1, $2) ON CONFLICT (team_id, name) DO NOTHING`,
-        [teamId, sp]
-      );
-    }
-  }
-
-  // 3. Seed WK1..WK16 gameweeks, fixtures, and imported predictions
   for (const wk of seedData.weeks) {
     const weekNumber = wk.weekNumber;
     const isHistorical = weekNumber <= 14;
-    const isWk15 = weekNumber === 15;
-    const isWk16 = weekNumber === 16;
-
-    const isLocked = weekNumber <= 15;
-    const isCompleted = isHistorical;
-    // Set WK16 deadline to Saturday Dec 19, 2026 12:30 UTC (editable in Admin)
-    const deadlineAt = isWk16 ? "2026-12-19T12:30:00.000Z" : null;
+    const allHaveScores =
+      wk.fixtures.length > 0 &&
+      wk.fixtures.every((fx) => Boolean(fx.actualScore && fx.actualScore.trim().length > 0));
+    const isLocked = allHaveScores || weekNumber <= 18;
+    const isCompleted = allHaveScores;
+    const deadlineAt = (wk as { deadlineAt?: string | null }).deadlineAt || null;
 
     await client.query(
       `INSERT INTO gameweeks (week_number, season, deadline_at, is_locked, is_completed)
        VALUES ($1, $2, $3, $4, $5)
-       ON CONFLICT (week_number) DO NOTHING`,
+       ON CONFLICT (week_number) DO UPDATE SET
+         deadline_at = COALESCE(EXCLUDED.deadline_at, gameweeks.deadline_at),
+         is_locked = EXCLUDED.is_locked,
+         is_completed = EXCLUDED.is_completed`,
       [weekNumber, seedData.season, deadlineAt, isLocked, isCompleted]
     );
 
@@ -249,27 +272,40 @@ async function initAndSeed(client: DbClient): Promise<void> {
     for (const fx of wk.fixtures) {
       const hasScore = Boolean(fx.actualScore && fx.actualScore.trim().length > 0);
       const status = hasScore ? "FT" : "NS";
+      const fxKickoff = (fx as { kickoffAt?: string | null }).kickoffAt || null;
+      const fxOwnGoals = (fx as { ownGoals?: string[] }).ownGoals || [];
+
       const fxRes = await client.query<{ id: number }>(
-        `INSERT INTO fixtures (week_number, match_index, home_team, away_team, status, actual_score, actual_scorers)
-         VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb)
+        `INSERT INTO fixtures (
+           week_number, match_index, home_team, away_team, kickoff_at,
+           status, actual_score, actual_scorers, own_goals, result_source
+         )
+         VALUES ($1, $2, $3, $4, $5, $6, $7, $8::jsonb, $9::jsonb, 'seed')
          ON CONFLICT (week_number, match_index) DO UPDATE SET
            home_team = EXCLUDED.home_team,
-           away_team = EXCLUDED.away_team
+           away_team = EXCLUDED.away_team,
+           kickoff_at = COALESCE(EXCLUDED.kickoff_at, fixtures.kickoff_at),
+           status = EXCLUDED.status,
+           actual_score = EXCLUDED.actual_score,
+           actual_scorers = EXCLUDED.actual_scorers,
+           own_goals = EXCLUDED.own_goals,
+           result_source = 'seed'
          RETURNING id`,
         [
           weekNumber,
           fx.matchIndex,
           fx.homeTeam,
           fx.awayTeam,
+          fxKickoff,
           status,
           fx.actualScore || "",
           JSON.stringify(fx.actualScorers || []),
+          JSON.stringify(fxOwnGoals),
         ]
       );
       fixtureIdsByIndex.set(fx.matchIndex, fxRes.rows[0].id);
     }
 
-    // Import predictions for WK1..WK15
     const predsByPlayer = wk.predictions as Record<
       string,
       Array<{
@@ -280,15 +316,21 @@ async function initAndSeed(client: DbClient): Promise<void> {
       }>
     >;
 
+    const nowIso = new Date().toISOString();
     for (const [playerName, preds] of Object.entries(predsByPlayer)) {
       const playerId = playerIdMap.get(playerName);
       if (!playerId) continue;
 
-      let hasAnyPick = false;
+      const hasAnyPick = preds.some(
+        (p) => Boolean(p.predictedScore?.trim()) || Boolean(p.predictedScorer?.trim())
+      );
+
+      // For open upcoming weeks (e.g. WK19), leave unsubmitted players clean so they can submit picks
+      if (!hasAnyPick && !isLocked) {
+        continue;
+      }
+
       for (const p of preds) {
-        if (p.predictedScore || p.predictedScorer) {
-          hasAnyPick = true;
-        }
         const fixtureId = fixtureIdsByIndex.get(p.matchIndex);
         if (!fixtureId) continue;
         // Preserve WK1..WK14 static/manual sheet points; compute WK15+ dynamically
@@ -297,19 +339,23 @@ async function initAndSeed(client: DbClient): Promise<void> {
         await client.query(
           `INSERT INTO predictions (fixture_id, player_id, predicted_score, predicted_scorer, override_points, submitted_at)
            VALUES ($1, $2, $3, $4, $5, $6)
-           ON CONFLICT (fixture_id, player_id) DO NOTHING`,
+           ON CONFLICT (fixture_id, player_id) DO UPDATE SET
+             predicted_score = EXCLUDED.predicted_score,
+             predicted_scorer = EXCLUDED.predicted_scorer,
+             override_points = EXCLUDED.override_points,
+             submitted_at = COALESCE(predictions.submitted_at, EXCLUDED.submitted_at)`,
           [
             fixtureId,
             playerId,
             p.predictedScore || "",
             p.predictedScorer || "",
             overridePoints,
-            hasAnyPick || isWk15 || isHistorical ? new Date().toISOString() : null,
+            hasAnyPick || isLocked ? nowIso : null,
           ]
         );
       }
 
-      if (hasAnyPick && (isHistorical || isWk15)) {
+      if (hasAnyPick) {
         await client.query(
           `INSERT INTO week_submissions (week_number, player_id)
            VALUES ($1, $2)
@@ -321,7 +367,7 @@ async function initAndSeed(client: DbClient): Promise<void> {
   }
 
   await client.query(
-    `INSERT INTO app_settings (key, value) VALUES ('seeded_v1', $1) ON CONFLICT (key) DO NOTHING`,
+    `INSERT INTO app_settings (key, value) VALUES ('seeded_wk19_v1', $1) ON CONFLICT (key) DO NOTHING`,
     [new Date().toISOString()]
   );
 }

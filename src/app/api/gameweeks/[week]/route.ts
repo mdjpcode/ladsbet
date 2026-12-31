@@ -47,13 +47,18 @@ export async function PATCH(
       deadlineAt?: string | null;
       isLocked?: boolean;
       isCompleted?: boolean;
+      markSynced?: boolean;
       fixtures?: Array<{
         id: number;
         homeTeam?: string;
         awayTeam?: string;
+        kickoffAt?: string | null;
         actualScore?: string;
         actualScorers?: string[];
+        ownGoals?: string[];
         status?: string;
+        resultSource?: string;
+        manualOverride?: boolean;
       }>;
     };
 
@@ -62,13 +67,15 @@ export async function PATCH(
     if (
       body.deadlineAt !== undefined ||
       body.isLocked !== undefined ||
-      body.isCompleted !== undefined
+      body.isCompleted !== undefined ||
+      body.markSynced
     ) {
       await db.query(
         `UPDATE gameweeks
          SET deadline_at = CASE WHEN $2::boolean THEN $3::timestamptz ELSE deadline_at END,
              is_locked = COALESCE($4, is_locked),
-             is_completed = COALESCE($5, is_completed)
+             is_completed = COALESCE($5, is_completed),
+             last_synced_at = CASE WHEN $6::boolean THEN NOW() ELSE last_synced_at END
          WHERE week_number = $1`,
         [
           weekNumber,
@@ -76,6 +83,7 @@ export async function PATCH(
           body.deadlineAt || null,
           body.isLocked ?? null,
           body.isCompleted ?? null,
+          Boolean(body.markSynced),
         ]
       );
     }
@@ -93,22 +101,41 @@ export async function PATCH(
           ? fx.actualScorers.map((s) => s.trim()).filter(Boolean)
           : undefined;
 
+        const cleanOwnGoals = Array.isArray(fx.ownGoals)
+          ? fx.ownGoals.map((s) => s.trim()).filter(Boolean)
+          : undefined;
+
         const nextStatus = fx.status || (cleanScore ? "FT" : "NS");
+        const nextSource = fx.resultSource || "manual";
+        const nextManualOverride =
+          fx.manualOverride !== undefined
+            ? fx.manualOverride
+            : nextSource === "manual" && cleanScore.length > 0;
+
         await db.query(
           `UPDATE fixtures
            SET home_team = COALESCE($2, home_team),
                away_team = COALESCE($3, away_team),
-               actual_score = COALESCE($4, actual_score),
-               actual_scorers = COALESCE($5::jsonb, actual_scorers),
-               status = $6
-           WHERE id = $1 AND week_number = $7`,
+               kickoff_at = CASE WHEN $4::boolean THEN $5::timestamptz ELSE kickoff_at END,
+               actual_score = COALESCE($6, actual_score),
+               actual_scorers = COALESCE($7::jsonb, actual_scorers),
+               own_goals = COALESCE($8::jsonb, own_goals),
+               status = $9,
+               result_source = $10,
+               manual_override = $11
+           WHERE id = $1 AND week_number = $12`,
           [
             fx.id,
             fx.homeTeam?.trim() || null,
             fx.awayTeam?.trim() || null,
+            fx.kickoffAt !== undefined,
+            fx.kickoffAt || null,
             fx.actualScore !== undefined ? cleanScore : null,
             cleanScorers !== undefined ? JSON.stringify(cleanScorers) : null,
+            cleanOwnGoals !== undefined ? JSON.stringify(cleanOwnGoals) : null,
             nextStatus,
+            nextSource,
+            nextManualOverride,
             weekNumber,
           ]
         );

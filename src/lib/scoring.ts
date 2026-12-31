@@ -88,27 +88,55 @@ export function didScorerHit(
   }
 
   const predNorm = normalizePlayerName(trimmedPred);
-  const predSurname = extractSurname(predNorm);
+  const predTokens = predNorm.split(" ").filter(Boolean);
+  const predSortedKey = [...predTokens].sort().join(" ");
 
   for (const actual of cleanActuals) {
     const actNorm = normalizePlayerName(actual);
     if (!actNorm) continue;
     if (actNorm === predNorm) return true;
 
-    const actSurname = extractSurname(actNorm);
-    // Match "Erling Haaland" <-> "Haaland" or "E. Haaland" <-> "Haaland"
-    const predTokens = predNorm.split(" ");
-    const actTokens = actNorm.split(" ");
+    const actTokens = actNorm.split(" ").filter(Boolean);
+    if (actTokens.length === 0 || predTokens.length === 0) continue;
 
-    if (predTokens.length === 1 && actSurname === predNorm) return true;
-    if (actTokens.length === 1 && predSurname === actNorm) return true;
+    // Reversed name order (e.g. "Son Heung-Min" <-> "Heung-Min Son")
+    if (
+      predTokens.length >= 2 &&
+      predTokens.length === actTokens.length &&
+      [...actTokens].sort().join(" ") === predSortedKey
+    ) {
+      return true;
+    }
 
-    // Match "M. Gibbs White" <-> "Morgan Gibbs White"
+    // Trailing surname / compound-surname match (e.g. "Haaland" <-> "Erling Haaland",
+    // "Gibbs-White" <-> "Morgan Gibbs-White", "Strand Larsen" <-> "Jorgen Strand Larsen")
+    if (predTokens.length < actTokens.length) {
+      const actTail = actTokens.slice(actTokens.length - predTokens.length).join(" ");
+      if (actTail === predNorm) return true;
+    }
+    if (actTokens.length < predTokens.length) {
+      const predTail = predTokens.slice(predTokens.length - actTokens.length).join(" ");
+      if (predTail === actNorm) return true;
+    }
+
+    // First initial + surname(s): "M. Gibbs-White" <-> "Morgan Gibbs-White", "E. Haaland" <-> "Erling Haaland"
     if (
       predTokens.length >= 2 &&
       actTokens.length >= 2 &&
       predTokens.slice(1).join(" ") === actTokens.slice(1).join(" ") &&
+      (predTokens[0].length === 1 || actTokens[0].length === 1) &&
       predTokens[0][0] === actTokens[0][0]
+    ) {
+      return true;
+    }
+
+    // First name + last initial: "Bruno G" <-> "Bruno Guimaraes"
+    if (
+      predTokens.length === 2 &&
+      actTokens.length === 2 &&
+      predTokens[0] === actTokens[0] &&
+      (predTokens[1].length === 1 || actTokens[1].length === 1) &&
+      predTokens[1][0] === actTokens[1][0]
     ) {
       return true;
     }

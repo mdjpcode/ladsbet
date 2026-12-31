@@ -26,7 +26,7 @@ export function LadsbetApp() {
   const [squadsByTeam, setSquadsByTeam] = useState<Record<string, SquadPlayerItem[]>>({});
   const [squadsLastRefreshedAt, setSquadsLastRefreshedAt] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<ActiveTab>("predictions");
-  const [selectedWeek, setSelectedWeek] = useState<number>(16);
+  const [selectedWeek, setSelectedWeek] = useState<number>(19);
 
   const loadGlobalLeagueData = useCallback(async (pickDefaultWeek = false) => {
     const [meRes, gwRes] = await Promise.all([

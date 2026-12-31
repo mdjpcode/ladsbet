@@ -2,17 +2,18 @@ name: Sync Matchday Scores
 
 on:
   schedule:
-    # Polls every 15 minutes during Premier League match windows (Fri/Sat/Sun/Mon 11:00–23:00 UTC)
-    - cron: "*/15 11-23 * * 5,6,0,1"
+    # Runs hourly during Premier League matchday windows (Fri/Sat/Sun/Mon 14:00–23:00 UTC).
+    # /api/cron/sync only calls Gemini for unfinished fixtures past the 95-minute full-time window.
+    - cron: "0 14-23 * * 5,6,0,1"
   workflow_dispatch:
 
 jobs:
   sync-scores:
     runs-on: ubuntu-latest
     steps:
-      - name: Trigger Ladsbet Live Score Sync
+      - name: Trigger Ladsbet Post-Match Score Sync (Gemini)
         run: |
-          if [ -z "${{ secrets.LADSBET_APP_URL }}" ]; then
+          if [ -z "${{ secrets.LADSBET_APP_URL }}" ] || [ -z "${{ secrets.CRON_SECRET }}" ]; then
             echo "Set LADSBET_APP_URL and CRON_SECRET in GitHub repo secrets to enable auto-polling."
             exit 0
           fi

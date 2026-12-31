@@ -24,6 +24,9 @@ export interface FixtureView {
   status: string;
   actualScore: string;
   actualScorers: string[];
+  ownGoals: string[];
+  resultSource: string;
+  manualOverride: boolean;
 }
 
 export interface PredictionCell {
@@ -172,6 +175,9 @@ export async function getGameweekDetail(
       status: string;
       actual_score: string;
       actual_scorers: string[] | string;
+      own_goals: string[] | string | null;
+      result_source: string | null;
+      manual_override: boolean | null;
     }>(`SELECT * FROM fixtures WHERE week_number = $1 ORDER BY match_index ASC`, [weekNumber]),
     db.query<{ player_id: number; submitted_at: string | Date }>(
       `SELECT player_id, submitted_at FROM week_submissions WHERE week_number = $1`,
@@ -192,6 +198,19 @@ export async function getGameweekDetail(
     ),
   ]);
 
+  const parseJsonStringArray = (val: string[] | string | null | undefined): string[] => {
+    if (Array.isArray(val)) return val;
+    if (typeof val === "string") {
+      try {
+        const parsed = JSON.parse(val);
+        return Array.isArray(parsed) ? parsed : [];
+      } catch {
+        return [];
+      }
+    }
+    return [];
+  };
+
   const fixtures: FixtureView[] = fxRes.rows.map((f) => ({
     id: f.id,
     matchIndex: f.match_index,
@@ -200,11 +219,10 @@ export async function getGameweekDetail(
     kickoffAt: f.kickoff_at ? new Date(f.kickoff_at).toISOString() : null,
     status: f.status,
     actualScore: f.actual_score || "",
-    actualScorers: Array.isArray(f.actual_scorers)
-      ? f.actual_scorers
-      : typeof f.actual_scorers === "string"
-        ? JSON.parse(f.actual_scorers)
-        : [],
+    actualScorers: parseJsonStringArray(f.actual_scorers),
+    ownGoals: parseJsonStringArray(f.own_goals),
+    resultSource: f.result_source || "manual",
+    manualOverride: Boolean(f.manual_override),
   }));
 
   const fixtureMap = new Map(fixtures.map((f) => [f.id, f]));

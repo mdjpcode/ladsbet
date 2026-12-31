@@ -34,6 +34,11 @@ export interface GameweekSummary {
   lastSyncedAt: string | null;
 }
 
+export interface GroundingSource {
+  title: string;
+  url: string;
+}
+
 export interface FixtureItem {
   id: number;
   matchIndex: number;
@@ -43,6 +48,9 @@ export interface FixtureItem {
   status: string;
   actualScore: string;
   actualScorers: string[];
+  ownGoals: string[];
+  resultSource: string;
+  manualOverride: boolean;
 }
 
 export interface ScoreBreakdown {

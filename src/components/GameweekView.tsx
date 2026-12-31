@@ -67,14 +67,16 @@ export function GameweekView({
   onDataChanged,
 }: GameweekViewProps) {
   const [detail, setDetail] = useState<GameweekDetail | null>(null);
-  const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [draft, setDraft] = useState<Record<number, DraftPick>>({});
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveMessage, setSaveMessage] = useState<string | null>(null);
   const [lockedTab, setLockedTab] = useState<"overview" | "matrix">("overview");
-  const [countdownText, setCountdownText] = useState<string>("");
+  const [nowMs, setNowMs] = useState<number>(() => Date.now());
+  const [customScorerFixtures, setCustomScorerFixtures] = useState<Record<number, boolean>>({});
+
+  const loading = !error && (!detail || detail.gameweek.weekNumber !== selectedWeek);
 
   const teamColorMap = useMemo(() => {
     const map: Record<string, string> = {};
@@ -82,8 +84,28 @@ export function GameweekView({
     return map;
   }, [teams]);
 
+  function applyLoadedWeek(typed: GameweekDetail) {
+    setDetail(typed);
+    setError(null);
+    const nextDraft: Record<number, DraftPick> = {};
+    for (const fx of typed.fixtures) {
+      const existing = typed.myPredictions[fx.id];
+      if (existing && existing.predictedScore) {
+        const [h = "", a = ""] = existing.predictedScore.split("-");
+        nextDraft[fx.id] = {
+          home: h,
+          away: a,
+          scorer: existing.predictedScorer || (h === "0" && a === "0" ? "NGS" : ""),
+        };
+      } else {
+        nextDraft[fx.id] = { home: "", away: "", scorer: "" };
+      }
+    }
+    setDraft(nextDraft);
+    setCustomScorerFixtures({});
+  }
+
   async function loadWeek(wk: number) {
-    setLoading(true);
     setError(null);
     setSaveMessage(null);
     try {
@@ -93,62 +115,51 @@ export function GameweekView({
         setError(data.error || "Failed to load gameweek.");
         return;
       }
-      const typed = data as GameweekDetail;
-      setDetail(typed);
-
-      // Initialize draft from existing myPredictions
-      const nextDraft: Record<number, DraftPick> = {};
-      for (const fx of typed.fixtures) {
-        const existing = typed.myPredictions[fx.id];
-        if (existing && existing.predictedScore) {
-          const [h = "", a = ""] = existing.predictedScore.split("-");
-          nextDraft[fx.id] = {
-            home: h,
-            away: a,
-            scorer: existing.predictedScorer || (h === "0" && a === "0" ? "NGS" : ""),
-          };
-        } else {
-          nextDraft[fx.id] = { home: "", away: "", scorer: "" };
-        }
-      }
-      setDraft(nextDraft);
+      applyLoadedWeek(data as GameweekDetail);
     } catch {
       setError("Could not reach server.");
-    } finally {
-      setLoading(false);
     }
   }
 
   useEffect(() => {
-    loadWeek(selectedWeek);
+    let active = true;
+    fetch(`/api/gameweeks/${selectedWeek}`, { cache: "no-store" })
+      .then(async (res) => {
+        const data = await res.json();
+        if (!active) return;
+        if (!res.ok) {
+          setError(data.error || "Failed to load gameweek.");
+          return;
+        }
+        setSaveMessage(null);
+        applyLoadedWeek(data as GameweekDetail);
+      })
+      .catch(() => {
+        if (active) setError("Could not reach server.");
+      });
+    return () => {
+      active = false;
+    };
   }, [selectedWeek]);
 
-  // Live countdown to deadline
+  // Live countdown ticker
   useEffect(() => {
     const deadline = detail?.gameweek.deadlineAt;
-    if (!deadline || detail?.gameweek.isLocked) {
-      setCountdownText("");
-      return;
-    }
-    const tick = () => {
-      const diff = new Date(deadline).getTime() - Date.now();
-      if (diff <= 0) {
-        setCountdownText("Deadline passed");
-        return;
-      }
-      const days = Math.floor(diff / 86400000);
-      const hrs = Math.floor((diff % 86400000) / 3600000);
-      const mins = Math.floor((diff % 3600000) / 60000);
-      if (days > 0) {
-        setCountdownText(`${days}d ${hrs}h ${mins}m left`);
-      } else {
-        setCountdownText(`${hrs}h ${mins}m left`);
-      }
-    };
-    tick();
-    const id = setInterval(tick, 30000);
+    if (!deadline || detail?.gameweek.isLocked) return;
+    const id = setInterval(() => setNowMs(Date.now()), 30000);
     return () => clearInterval(id);
   }, [detail?.gameweek.deadlineAt, detail?.gameweek.isLocked]);
+
+  const countdownText = useMemo(() => {
+    const deadline = detail?.gameweek.deadlineAt;
+    if (!deadline || detail?.gameweek.isLocked) return "";
+    const diff = new Date(deadline).getTime() - nowMs;
+    if (diff <= 0) return "Deadline passed";
+    const days = Math.floor(diff / 86400000);
+    const hrs = Math.floor((diff % 86400000) / 3600000);
+    const mins = Math.floor((diff % 3600000) / 60000);
+    return days > 0 ? `${days}d ${hrs}h ${mins}m left` : `${hrs}h ${mins}m left`;
+  }, [detail?.gameweek.deadlineAt, detail?.gameweek.isLocked, nowMs]);
 
   function updateScore(fixtureId: number, side: "home" | "away", rawVal: string) {
     const clean = rawVal.replace(/\D/g, "").slice(0, 2);
@@ -157,6 +168,7 @@ export function GameweekView({
       const next = { ...curr, [side]: clean };
       if (next.home === "0" && next.away === "0") {
         next.scorer = "NGS";
+        setCustomScorerFixtures((cm) => (cm[fixtureId] ? { ...cm, [fixtureId]: false } : cm));
       } else if (curr.scorer === "NGS" && (next.home !== "0" || next.away !== "0")) {
         next.scorer = "";
       }
@@ -435,42 +447,76 @@ export function GameweekView({
                       />
                     </div>
 
-                    {/* Scorer Dropdown */}
-                    <div>
-                      <select
-                        id={`scorer-${fx.id}`}
-                        aria-label={`Anytime goalscorer for ${fx.homeTeam} vs ${fx.awayTeam}`}
-                        className="select"
-                        value={isZeroZero ? "NGS" : pick.scorer}
-                        disabled={lockedForUser || isZeroZero}
-                        onChange={(e) => updateScorer(fx.id, e.target.value)}
-                      >
-                        <option value="">Select anytime scorer...</option>
-                        <option value="NGS">NGS — No Goal Scorer (0-0 = 6 pts)</option>
-                        <optgroup label={`${fx.homeTeam} Squad`}>
-                          {homeSquad.map((p) => (
-                            <option key={`h-${p.id}`} value={p.name}>
-                              {p.name}
-                              {p.position ? ` (${p.position[0]})` : ""}
-                            </option>
-                          ))}
-                        </optgroup>
-                        <optgroup label={`${fx.awayTeam} Squad`}>
-                          {awaySquad.map((p) => (
-                            <option key={`a-${p.id}`} value={p.name}>
-                              {p.name}
-                              {p.position ? ` (${p.position[0]})` : ""}
-                            </option>
-                          ))}
-                        </optgroup>
-                        {/* Preserve any previously saved custom/legacy scorer not in current squad */}
-                        {pick.scorer &&
-                          pick.scorer !== "NGS" &&
-                          !homeSquad.some((p) => p.name === pick.scorer) &&
-                          !awaySquad.some((p) => p.name === pick.scorer) && (
-                            <option value={pick.scorer}>{pick.scorer}</option>
+                    {/* Scorer Dropdown (+ Custom Fallback) */}
+                    <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+                      {!isZeroZero && customScorerFixtures[fx.id] && !lockedForUser ? (
+                        <div style={{ display: "flex", gap: 6 }}>
+                          <input
+                            id={`scorer-custom-${fx.id}`}
+                            type="text"
+                            className="input"
+                            placeholder="Type player name..."
+                            aria-label={`Custom anytime goalscorer for ${fx.homeTeam} vs ${fx.awayTeam}`}
+                            value={pick.scorer}
+                            onChange={(e) => updateScorer(fx.id, e.target.value)}
+                          />
+                          <button
+                            type="button"
+                            className="btn btn-secondary btn-sm"
+                            onClick={() => {
+                              setCustomScorerFixtures((prev) => ({ ...prev, [fx.id]: false }));
+                              updateScorer(fx.id, "");
+                            }}
+                          >
+                            List
+                          </button>
+                        </div>
+                      ) : (
+                        <select
+                          id={`scorer-${fx.id}`}
+                          aria-label={`Anytime goalscorer for ${fx.homeTeam} vs ${fx.awayTeam}`}
+                          className="select"
+                          value={isZeroZero ? "NGS" : pick.scorer}
+                          disabled={lockedForUser || isZeroZero}
+                          onChange={(e) => {
+                            if (e.target.value === "__CUSTOM__") {
+                              setCustomScorerFixtures((prev) => ({ ...prev, [fx.id]: true }));
+                              updateScorer(fx.id, "");
+                            } else {
+                              updateScorer(fx.id, e.target.value);
+                            }
+                          }}
+                        >
+                          <option value="">Select anytime scorer...</option>
+                          <option value="NGS">NGS — No Goal Scorer (0-0 = 6 pts)</option>
+                          <optgroup label={`${fx.homeTeam} Squad`}>
+                            {homeSquad.map((p) => (
+                              <option key={`h-${p.id}`} value={p.name}>
+                                {p.name}
+                                {p.position ? ` (${p.position[0]})` : ""}
+                              </option>
+                            ))}
+                          </optgroup>
+                          <optgroup label={`${fx.awayTeam} Squad`}>
+                            {awaySquad.map((p) => (
+                              <option key={`a-${p.id}`} value={p.name}>
+                                {p.name}
+                                {p.position ? ` (${p.position[0]})` : ""}
+                              </option>
+                            ))}
+                          </optgroup>
+                          {!lockedForUser && (
+                            <option value="__CUSTOM__">Other player (type name)...</option>
                           )}
-                      </select>
+                          {/* Preserve any previously saved custom/legacy scorer not in current squad */}
+                          {pick.scorer &&
+                            pick.scorer !== "NGS" &&
+                            !homeSquad.some((p) => p.name === pick.scorer) &&
+                            !awaySquad.some((p) => p.name === pick.scorer) && (
+                              <option value={pick.scorer}>{pick.scorer}</option>
+                            )}
+                        </select>
+                      )}
                     </div>
 
                     {/* Row readiness indicator */}
@@ -651,11 +697,16 @@ export function GameweekView({
                           </div>
                           <div className="actual-inline">
                             {fx.actualScore ? (
-                              fx.actualScorers.length > 0 ? (
-                                <span>Scorers: {fx.actualScorers.join(", ")}</span>
-                              ) : (
-                                <span>No regular goalscorers (NGS hits)</span>
-                              )
+                              <>
+                                {fx.actualScorers.length > 0 ? (
+                                  <span>Scorers: {fx.actualScorers.join(", ")}</span>
+                                ) : (
+                                  <span>No regular goalscorers (NGS hits)</span>
+                                )}
+                                {fx.ownGoals && fx.ownGoals.length > 0 && (
+                                  <span>• OG (excluded): {fx.ownGoals.join(", ")}</span>
+                                )}
+                              </>
                             ) : (
                               <span>Match pending</span>
                             )}

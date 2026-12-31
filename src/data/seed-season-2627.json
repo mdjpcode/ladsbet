@@ -385,101 +385,122 @@
   "weeks": [
     {
       "weekNumber": 1,
+      "deadlineAt": null,
       "fixtures": [
         {
           "matchIndex": 0,
           "homeTeam": "Arsenal",
           "awayTeam": "Coventry",
+          "kickoffAt": null,
           "actualScore": "3-0",
           "actualScorers": [
             "Havertz",
             "Saka",
             "Odegaard"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 1,
           "homeTeam": "Hull",
           "awayTeam": "Man Utd",
+          "kickoffAt": null,
           "actualScore": "2-0",
           "actualScorers": [
             "Ajayi",
             "Mendy"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 2,
           "homeTeam": "Everton",
           "awayTeam": "Crystal Palace",
+          "kickoffAt": null,
           "actualScore": "2-0",
           "actualScorers": [
             "Dewsbury-Hall",
             "Barry"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 3,
           "homeTeam": "Ipswich",
           "awayTeam": "Sunderland",
+          "kickoffAt": null,
           "actualScore": "2-1",
           "actualScorers": [
             "Clarke"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 4,
           "homeTeam": "N Forest",
           "awayTeam": "Leeds",
+          "kickoffAt": null,
           "actualScore": "0-1",
           "actualScorers": [
             "Stach"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 5,
           "homeTeam": "Brentford",
           "awayTeam": "Tottenham",
+          "kickoffAt": null,
           "actualScore": "3-0",
           "actualScorers": [
             "Lewis-Potter",
             "Janelt",
             "Kayode"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 6,
           "homeTeam": "Brighton",
           "awayTeam": "Aston Villa",
+          "kickoffAt": null,
           "actualScore": "4-0",
           "actualScorers": [
             "De Cuyper",
-            "Hinshelwood",
-            "Lindelof (OG)"
+            "Hinshelwood"
+          ],
+          "ownGoals": [
+            "Lindelof"
           ]
         },
         {
           "matchIndex": 7,
           "homeTeam": "Man City",
           "awayTeam": "Bournemouth",
+          "kickoffAt": null,
           "actualScore": "2-1",
           "actualScorers": [
             "Guehi",
             "Gvardiol"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 8,
           "homeTeam": "Newcastle",
           "awayTeam": "Liverpool",
+          "kickoffAt": null,
           "actualScore": "2-2",
           "actualScorers": [
             "Szoboszlai"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 9,
           "homeTeam": "Fulham",
           "awayTeam": "Chelsea",
+          "kickoffAt": null,
           "actualScore": "2-3",
           "actualScorers": [
             "King",
@@ -487,7 +508,8 @@
             "Joao Pedro",
             "Rogers",
             "Palmer"
-          ]
+          ],
+          "ownGoals": []
         }
       ],
       "predictions": {
@@ -1115,61 +1137,73 @@
     },
     {
       "weekNumber": 2,
+      "deadlineAt": null,
       "fixtures": [
         {
           "matchIndex": 0,
           "homeTeam": "Crystal Palace",
           "awayTeam": "Man City",
+          "kickoffAt": null,
           "actualScore": "1-4",
           "actualScorers": [
             "Haaland",
             "Cherki"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 1,
           "homeTeam": "Liverpool",
           "awayTeam": "N Forest",
+          "kickoffAt": null,
           "actualScore": "2-2",
           "actualScorers": [
             "Isak",
             "Munoz",
             "Ndoye",
             "Gibbs-White"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 2,
           "homeTeam": "Bournemouth",
           "awayTeam": "Everton",
+          "kickoffAt": null,
           "actualScore": "1-1",
           "actualScorers": [
             "Tarkowski"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 3,
           "homeTeam": "Coventry",
           "awayTeam": "Hull",
+          "kickoffAt": null,
           "actualScore": "0-1",
           "actualScorers": [
             "Millar"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 4,
           "homeTeam": "Tottenham",
           "awayTeam": "Newcastle",
+          "kickoffAt": null,
           "actualScore": "0-2",
           "actualScorers": [
             "Elanga",
             "Wissa"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 5,
           "homeTeam": "Chelsea",
           "awayTeam": "Brighton",
+          "kickoffAt": null,
           "actualScore": "4-3",
           "actualScorers": [
             "Lavia",
@@ -1177,46 +1211,55 @@
             "Joao Pedro",
             "Yalcouye",
             "Gross"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 6,
           "homeTeam": "Leeds",
           "awayTeam": "Brentford",
+          "kickoffAt": null,
           "actualScore": "1-1",
           "actualScorers": [
             "Calvert-Lewin"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 7,
           "homeTeam": "Sunderland",
           "awayTeam": "Fulham",
+          "kickoffAt": null,
           "actualScore": "1-0",
           "actualScorers": [
             "Isidor"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 8,
           "homeTeam": "Man Utd",
           "awayTeam": "Ipswich",
+          "kickoffAt": null,
           "actualScore": "5-2",
           "actualScorers": [
             "Fernandes",
             "Mbeumo",
             "Davis",
             "Akpom"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 9,
           "homeTeam": "Aston Villa",
           "awayTeam": "Arsenal",
+          "kickoffAt": null,
           "actualScore": "0-1",
           "actualScorers": [
             "Saka"
-          ]
+          ],
+          "ownGoals": []
         }
       ],
       "predictions": {
@@ -1844,105 +1887,127 @@
     },
     {
       "weekNumber": 3,
+      "deadlineAt": null,
       "fixtures": [
         {
           "matchIndex": 0,
           "homeTeam": "Ipswich",
           "awayTeam": "Liverpool",
+          "kickoffAt": null,
           "actualScore": "0-2",
           "actualScorers": [
             "Isak"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 1,
           "homeTeam": "Newcastle",
           "awayTeam": "Bournemouth",
+          "kickoffAt": null,
           "actualScore": "2-2",
           "actualScorers": [
             "Barnes",
             "Ramsey",
-            "Tavernier",
-            "Thiaw (OG)"
+            "Tavernier"
+          ],
+          "ownGoals": [
+            "Thiaw"
           ]
         },
         {
           "matchIndex": 2,
           "homeTeam": "Brentford",
           "awayTeam": "Sunderland",
+          "kickoffAt": null,
           "actualScore": "1-1",
           "actualScorers": [
             "Janelt",
             "Le Fee"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 3,
           "homeTeam": "Brighton",
           "awayTeam": "Leeds",
+          "kickoffAt": null,
           "actualScore": "1-1",
           "actualScorers": [
             "Vuskovic",
             "Bogle"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 4,
           "homeTeam": "Fulham",
           "awayTeam": "Crystal Palace",
+          "kickoffAt": null,
           "actualScore": "2-3",
           "actualScorers": [
             "King",
             "Palacios",
             "Mitchell",
             "Chilwell"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 5,
           "homeTeam": "Man City",
           "awayTeam": "Coventry",
+          "kickoffAt": null,
           "actualScore": "1-0",
           "actualScorers": [
             "Haaland"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 6,
           "homeTeam": "N Forest",
           "awayTeam": "Tottenham",
+          "kickoffAt": null,
           "actualScore": "0-0",
-          "actualScorers": []
+          "actualScorers": [],
+          "ownGoals": []
         },
         {
           "matchIndex": 7,
           "homeTeam": "Hull",
           "awayTeam": "Aston Villa",
+          "kickoffAt": null,
           "actualScore": "0-0",
-          "actualScorers": []
+          "actualScorers": [],
+          "ownGoals": []
         },
         {
           "matchIndex": 8,
           "homeTeam": "Everton",
           "awayTeam": "Man Utd",
+          "kickoffAt": null,
           "actualScore": "2-2",
           "actualScorers": [
             "George",
             "Maitland-Niles",
             "Mbeumo",
             "Sesko"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 9,
           "homeTeam": "Arsenal",
           "awayTeam": "Chelsea",
+          "kickoffAt": null,
           "actualScore": "2-1",
           "actualScorers": [
             "Havertz",
             "Odegaard",
             "Rogers"
-          ]
+          ],
+          "ownGoals": []
         }
       ],
       "predictions": {
@@ -2570,44 +2635,52 @@
     },
     {
       "weekNumber": 4,
+      "deadlineAt": null,
       "fixtures": [
         {
           "matchIndex": 0,
           "homeTeam": "Aston Villa",
           "awayTeam": "N Forest",
+          "kickoffAt": null,
           "actualScore": "1-2",
           "actualScorers": [
             "Delap",
             "Alysson",
             "Igor Jesus"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 1,
           "homeTeam": "Bournemouth",
           "awayTeam": "Brentford",
+          "kickoffAt": null,
           "actualScore": "2-2",
           "actualScorers": [
             "Kluivert",
             "Tavernier",
             "Schade"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 2,
           "homeTeam": "Chelsea",
           "awayTeam": "Hull",
+          "kickoffAt": null,
           "actualScore": "2-2",
           "actualScorers": [
             "Rogers",
             "Joao Pedro",
             "Belloumi"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 3,
           "homeTeam": "Crystal Palace",
           "awayTeam": "Ipswich",
+          "kickoffAt": null,
           "actualScore": "2-3",
           "actualScorers": [
             "Khalaili",
@@ -2615,36 +2688,44 @@
             "Emersonn",
             "Davis",
             "Flemming"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 4,
           "homeTeam": "Liverpool",
           "awayTeam": "Fulham",
+          "kickoffAt": null,
           "actualScore": "0-0",
-          "actualScorers": []
+          "actualScorers": [],
+          "ownGoals": []
         },
         {
           "matchIndex": 5,
           "homeTeam": "Tottenham",
           "awayTeam": "Everton",
+          "kickoffAt": null,
           "actualScore": "0-0",
-          "actualScorers": []
+          "actualScorers": [],
+          "ownGoals": []
         },
         {
           "matchIndex": 6,
           "homeTeam": "Sunderland",
           "awayTeam": "Arsenal",
+          "kickoffAt": null,
           "actualScore": "0-2",
           "actualScorers": [
             "Guimaraes",
             "Saka"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 7,
           "homeTeam": "Coventry",
           "awayTeam": "Brighton",
+          "kickoffAt": null,
           "actualScore": "0-5",
           "actualScorers": [
             "Kostoulas",
@@ -2652,27 +2733,33 @@
             "Gross",
             "Dunk",
             "Ayari"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 8,
           "homeTeam": "Man Utd",
           "awayTeam": "Man City",
+          "kickoffAt": null,
           "actualScore": "0-1",
           "actualScorers": [
             "Haaland"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 9,
           "homeTeam": "Leeds",
           "awayTeam": "Newcastle",
+          "kickoffAt": null,
           "actualScore": "4-1",
           "actualScorers": [
-            "Miley (OG)",
             "Calvert-Lewin",
             "Okafor",
             "Toure"
+          ],
+          "ownGoals": [
+            "Miley"
           ]
         }
       ],
@@ -3301,22 +3388,26 @@
     },
     {
       "weekNumber": 5,
+      "deadlineAt": null,
       "fixtures": [
         {
           "matchIndex": 0,
           "homeTeam": "Brentford",
           "awayTeam": "Chelsea",
+          "kickoffAt": null,
           "actualScore": "3-0",
           "actualScorers": [
             "Anthony",
             "Thiago",
             "Sangare"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 1,
           "homeTeam": "Tottenham",
           "awayTeam": "Aston Villa",
+          "kickoffAt": null,
           "actualScore": "2-3",
           "actualScorers": [
             "Gallagher",
@@ -3324,68 +3415,82 @@
             "Manzambi",
             "Jackson",
             "Buendia"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 2,
           "homeTeam": "Brighton",
           "awayTeam": "Arsenal",
+          "kickoffAt": null,
           "actualScore": "3-0",
           "actualScorers": [
             "Gross",
             "Kostoulas",
             "Chema Andres"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 3,
           "homeTeam": "Everton",
           "awayTeam": "Ipswich",
+          "kickoffAt": null,
           "actualScore": "1-0",
           "actualScorers": [
             "Barry"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 4,
           "homeTeam": "Newcastle",
           "awayTeam": "Hull",
+          "kickoffAt": null,
           "actualScore": "2-1",
           "actualScorers": [
             "Willock",
             "Hall",
             "Cho"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 5,
           "homeTeam": "N Forest",
           "awayTeam": "Coventry",
+          "kickoffAt": null,
           "actualScore": "0-1",
           "actualScorers": [
             "Dasilva"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 6,
           "homeTeam": "Bournemouth",
           "awayTeam": "Liverpool",
+          "kickoffAt": null,
           "actualScore": "0-1",
           "actualScorers": [
             "Isak"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 7,
           "homeTeam": "Leeds",
           "awayTeam": "Crystal Palace",
+          "kickoffAt": null,
           "actualScore": "0-0",
-          "actualScorers": []
+          "actualScorers": [],
+          "ownGoals": []
         },
         {
           "matchIndex": 8,
           "homeTeam": "Man City",
           "awayTeam": "Sunderland",
+          "kickoffAt": null,
           "actualScore": "5-3",
           "actualScorers": [
             "Fernandez",
@@ -3393,16 +3498,20 @@
             "Semenyo",
             "Haaland",
             "Brobbey"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 9,
           "homeTeam": "Fulham",
           "awayTeam": "Man Utd",
+          "kickoffAt": null,
           "actualScore": "1-1",
           "actualScorers": [
-            "Martinez (OG)",
             "Cunha"
+          ],
+          "ownGoals": [
+            "Martinez"
           ]
         }
       ],
@@ -4031,112 +4140,132 @@
     },
     {
       "weekNumber": 6,
+      "deadlineAt": null,
       "fixtures": [
         {
           "matchIndex": 0,
           "homeTeam": "Arsenal",
           "awayTeam": "Leeds",
+          "kickoffAt": null,
           "actualScore": "2-1",
           "actualScorers": [
             "Calafiori",
             "Guimaraes",
             "Justin"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 1,
           "homeTeam": "Aston Villa",
           "awayTeam": "Brentford",
+          "kickoffAt": null,
           "actualScore": "2-2",
           "actualScorers": [
             "Jackson",
             "McGinn",
             "Yarmoliuk",
             "Ajer"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 2,
           "homeTeam": "Chelsea",
           "awayTeam": "Bournemouth",
+          "kickoffAt": null,
           "actualScore": "5-1",
           "actualScorers": [
             "Henderson",
             "Rogers",
             "Joao Pedro",
             "Evanilson"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 3,
           "homeTeam": "Ipswich",
           "awayTeam": "Fulham",
+          "kickoffAt": null,
           "actualScore": "2-1",
           "actualScorers": [
             "Ouattara",
             "O'Shea",
             "Sessegnon"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 4,
           "homeTeam": "Sunderland",
           "awayTeam": "Brighton",
+          "kickoffAt": null,
           "actualScore": "0-2",
           "actualScorers": [
             "De Cuyper",
             "Hadjam"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 5,
           "homeTeam": "Man Utd",
           "awayTeam": "Tottenham",
+          "kickoffAt": null,
           "actualScore": "1-1",
           "actualScorers": [
             "Mbeumo",
             "Solanke"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 6,
           "homeTeam": "Crystal Palace",
           "awayTeam": "N Forest",
+          "kickoffAt": null,
           "actualScore": "3-1",
           "actualScorers": [
             "Kamada",
             "Lerma",
             "Pino",
             "Ndoye"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 7,
           "homeTeam": "Hull",
           "awayTeam": "Everton",
+          "kickoffAt": null,
           "actualScore": "2-2",
           "actualScorers": [
             "Gelhardt",
             "Belloumi",
             "Dewsbury-Hall",
             "Barry"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 8,
           "homeTeam": "Liverpool",
           "awayTeam": "Man City",
+          "kickoffAt": null,
           "actualScore": "0-3",
           "actualScorers": [
             "Haaland",
             "Doku",
             "Cherki"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 9,
           "homeTeam": "Coventry",
           "awayTeam": "Newcastle",
+          "kickoffAt": null,
           "actualScore": "4-1",
           "actualScorers": [
             "Rudoni",
@@ -4144,7 +4273,8 @@
             "Simms",
             "Mfuni",
             "Botman"
-          ]
+          ],
+          "ownGoals": []
         }
       ],
       "predictions": {
@@ -4772,110 +4902,132 @@
     },
     {
       "weekNumber": 7,
+      "deadlineAt": null,
       "fixtures": [
         {
           "matchIndex": 0,
           "homeTeam": "Everton",
           "awayTeam": "Chelsea",
+          "kickoffAt": null,
           "actualScore": "0-2",
           "actualScorers": [
             "Neto"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 1,
           "homeTeam": "Fulham",
           "awayTeam": "Hull",
+          "kickoffAt": null,
           "actualScore": "1-0",
           "actualScorers": [
             "Iwobi"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 2,
           "homeTeam": "Man City",
           "awayTeam": "Ipswich",
+          "kickoffAt": null,
           "actualScore": "3-2",
           "actualScorers": [
             "Foden",
             "Haaland",
             "Maeda",
             "Flemming"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 3,
           "homeTeam": "Brentford",
           "awayTeam": "Liverpool",
+          "kickoffAt": null,
           "actualScore": "1-2",
           "actualScorers": [
             "Lewis-Potter",
             "Munoz",
             "Isak"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 4,
           "homeTeam": "Newcastle",
           "awayTeam": "Aston Villa",
+          "kickoffAt": null,
           "actualScore": "0-1",
           "actualScorers": [
             "Manzambi"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 5,
           "homeTeam": "Brighton",
           "awayTeam": "Crystal Palace",
+          "kickoffAt": null,
           "actualScore": "5-0",
           "actualScorers": [
-            "Canvot (OG)",
             "Gomez",
             "Ayari",
             "Kostoulas",
             "Hinshelwood"
+          ],
+          "ownGoals": [
+            "Canvot"
           ]
         },
         {
           "matchIndex": 6,
           "homeTeam": "Bournemouth",
           "awayTeam": "Sunderland",
+          "kickoffAt": null,
           "actualScore": "2-0",
           "actualScorers": [
             "Tavernier",
             "Evanilson"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 7,
           "homeTeam": "Leeds",
           "awayTeam": "Man Utd",
+          "kickoffAt": null,
           "actualScore": "1-1",
           "actualScorers": [
             "Calvert-Lewin",
             "Mbeumo"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 8,
           "homeTeam": "N Forest",
           "awayTeam": "Arsenal",
+          "kickoffAt": null,
           "actualScore": "0-1",
           "actualScorers": [
             "Madueke"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 9,
           "homeTeam": "Tottenham",
           "awayTeam": "Coventry",
+          "kickoffAt": null,
           "actualScore": "3-1",
           "actualScorers": [
             "Maddison",
             "Marmoush",
             "Davies",
             "Rudoni"
-          ]
+          ],
+          "ownGoals": []
         }
       ],
       "predictions": {
@@ -5503,103 +5655,125 @@
     },
     {
       "weekNumber": 8,
+      "deadlineAt": null,
       "fixtures": [
         {
           "matchIndex": 0,
           "homeTeam": "Ipswich",
           "awayTeam": "N Forest",
+          "kickoffAt": null,
           "actualScore": "1-1",
           "actualScorers": [
             "Enciso",
             "Williams"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 1,
           "homeTeam": "Aston Villa",
           "awayTeam": "Man City",
+          "kickoffAt": null,
           "actualScore": "2-1",
           "actualScorers": [
             "Jackson",
             "Haaland"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 2,
           "homeTeam": "Arsenal",
           "awayTeam": "Everton",
+          "kickoffAt": null,
           "actualScore": "2-0",
           "actualScorers": [
             "Konsa",
             "Gabriel"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 3,
           "homeTeam": "Coventry",
           "awayTeam": "Fulham",
+          "kickoffAt": null,
           "actualScore": "0-1",
           "actualScorers": [
             "Bobb"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 4,
           "homeTeam": "Chelsea",
           "awayTeam": "Tottenham",
+          "kickoffAt": null,
           "actualScore": "0-2",
           "actualScorers": [
-            "Penders (OG)",
             "Tel"
+          ],
+          "ownGoals": [
+            "Penders"
           ]
         },
         {
           "matchIndex": 5,
           "homeTeam": "Crystal Palace",
           "awayTeam": "Newcastle",
+          "kickoffAt": null,
           "actualScore": "0-2",
           "actualScorers": [
             "Osula",
             "Barnes"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 6,
           "homeTeam": "Hull",
           "awayTeam": "Brentford",
+          "kickoffAt": null,
           "actualScore": "1-1",
           "actualScorers": [
             "McBurnie",
             "Ouattara"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 7,
           "homeTeam": "Liverpool",
           "awayTeam": "Brighton",
+          "kickoffAt": null,
           "actualScore": "2-0",
           "actualScorers": [
             "Wirtz",
             "Isak"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 8,
           "homeTeam": "Man Utd",
           "awayTeam": "Bournemouth",
+          "kickoffAt": null,
           "actualScore": "0-3",
           "actualScorers": [
             "Rayan",
             "Tavernier",
             "Evanilson"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 9,
           "homeTeam": "Sunderland",
           "awayTeam": "Leeds",
+          "kickoffAt": null,
           "actualScore": "0-0",
-          "actualScorers": []
+          "actualScorers": [],
+          "ownGoals": []
         }
       ],
       "predictions": {
@@ -5612,7 +5786,7 @@
           },
           {
             "matchIndex": 1,
-            "predictedScore": "1\u20132",
+            "predictedScore": "1–2",
             "predictedScorer": "Haaland",
             "sheetPoints": 1
           },
@@ -6227,107 +6401,130 @@
     },
     {
       "weekNumber": 9,
+      "deadlineAt": null,
       "fixtures": [
         {
           "matchIndex": 0,
           "homeTeam": "Chelsea",
           "awayTeam": "Man Utd",
+          "kickoffAt": null,
           "actualScore": "2-0",
           "actualScorers": [
             "Rogers",
             "Palmer"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 1,
           "homeTeam": "Bournemouth",
           "awayTeam": "Leeds",
+          "kickoffAt": null,
           "actualScore": "2-0",
           "actualScorers": [
             "Evanilson",
             "Adli"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 2,
           "homeTeam": "Brentford",
           "awayTeam": "N Forest",
+          "kickoffAt": null,
           "actualScore": "2-0",
           "actualScorers": [
-            "Milenkovic (OG)",
             "Thiago"
+          ],
+          "ownGoals": [
+            "Milenkovic"
           ]
         },
         {
           "matchIndex": 3,
           "homeTeam": "Coventry",
           "awayTeam": "Sunderland",
+          "kickoffAt": null,
           "actualScore": "3-1",
           "actualScorers": [
             "Sakamoto",
             "Awoniyi",
             "Rudoni",
             "Le Fee"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 4,
           "homeTeam": "Hull",
           "awayTeam": "Ipswich",
+          "kickoffAt": null,
           "actualScore": "2-2",
           "actualScorers": [
             "Iroegbunam",
             "McBurnie",
             "Florentino",
             "Enciso"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 5,
           "homeTeam": "Man City",
           "awayTeam": "Brighton",
+          "kickoffAt": null,
           "actualScore": "0-1",
           "actualScorers": [
             "Ayari"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 6,
           "homeTeam": "Tottenham",
           "awayTeam": "Crystal Palace",
+          "kickoffAt": null,
           "actualScore": "2-0",
           "actualScorers": [
             "Gray",
             "Van Hecke"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 7,
           "homeTeam": "Aston Villa",
           "awayTeam": "Fulham",
+          "kickoffAt": null,
           "actualScore": "1-1",
           "actualScorers": [
-            "Jackson",
-            "Suzuki (OG)"
+            "Jackson"
+          ],
+          "ownGoals": [
+            "Suzuki"
           ]
         },
         {
           "matchIndex": 8,
           "homeTeam": "Liverpool",
           "awayTeam": "Arsenal",
+          "kickoffAt": null,
           "actualScore": "0-1",
           "actualScorers": [
             "Havertz"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 9,
           "homeTeam": "Newcastle",
           "awayTeam": "Everton",
+          "kickoffAt": null,
           "actualScore": "0-1",
           "actualScorers": [
             "Barry"
-          ]
+          ],
+          "ownGoals": []
         }
       ],
       "predictions": {
@@ -6955,103 +7152,123 @@
     },
     {
       "weekNumber": 10,
+      "deadlineAt": null,
       "fixtures": [
         {
           "matchIndex": 0,
           "homeTeam": "Everton",
           "awayTeam": "Coventry",
+          "kickoffAt": null,
           "actualScore": "3-1",
           "actualScorers": [
             "Barry",
             "Dewsbury-Hall",
             "Gboho"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 1,
           "homeTeam": "Leeds",
           "awayTeam": "Tottenham",
+          "kickoffAt": null,
           "actualScore": "1-0",
           "actualScorers": [
             "Okafor"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 2,
           "homeTeam": "Arsenal",
           "awayTeam": "Hull",
+          "kickoffAt": null,
           "actualScore": "1-0",
           "actualScorers": [
             "Odegaard"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 3,
           "homeTeam": "Fulham",
           "awayTeam": "Newcastle",
+          "kickoffAt": null,
           "actualScore": "1-1",
           "actualScorers": [
             "Muniz",
             "Murphy"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 4,
           "homeTeam": "N Forest",
           "awayTeam": "Man City",
+          "kickoffAt": null,
           "actualScore": "3-1",
           "actualScorers": [
             "Jair Cunha",
             "Delap",
             "Cherki"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 5,
           "homeTeam": "Brighton",
           "awayTeam": "Brentford",
+          "kickoffAt": null,
           "actualScore": "2-0",
           "actualScorers": [
             "Gomez",
             "Gross"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 6,
           "homeTeam": "Crystal Palace",
           "awayTeam": "Liverpool",
+          "kickoffAt": null,
           "actualScore": "1-3",
           "actualScorers": [
             "Nketiah",
             "Mac Allister",
             "Wirtz",
             "Isak"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 7,
           "homeTeam": "Ipswich",
           "awayTeam": "Bournemouth",
+          "kickoffAt": null,
           "actualScore": "1-2",
           "actualScorers": [
             "Clarke",
             "Evanilson",
             "Christie"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 8,
           "homeTeam": "Sunderland",
           "awayTeam": "Chelsea",
+          "kickoffAt": null,
           "actualScore": "1-0",
           "actualScorers": [
             "Le Fee"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 9,
           "homeTeam": "Man Utd",
           "awayTeam": "Aston Villa",
+          "kickoffAt": null,
           "actualScore": "4-4",
           "actualScorers": [
             "Fernandes",
@@ -7062,7 +7279,8 @@
             "Jackson",
             "McGinn",
             "Goretzka"
-          ]
+          ],
+          "ownGoals": []
         }
       ],
       "predictions": {
@@ -7690,112 +7908,134 @@
     },
     {
       "weekNumber": 11,
+      "deadlineAt": null,
       "fixtures": [
         {
           "matchIndex": 0,
           "homeTeam": "Man City",
           "awayTeam": "Fulham",
+          "kickoffAt": null,
           "actualScore": "1-1",
           "actualScorers": [
             "Anderson",
             "Rodrigo Muniz"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 1,
           "homeTeam": "Aston Villa",
           "awayTeam": "Sunderland",
+          "kickoffAt": null,
           "actualScore": "0-0",
-          "actualScorers": []
+          "actualScorers": [],
+          "ownGoals": []
         },
         {
           "matchIndex": 2,
           "homeTeam": "Bournemouth",
           "awayTeam": "N Forest",
+          "kickoffAt": null,
           "actualScore": "2-0",
           "actualScorers": [
             "Evanilson",
             "Kluivert"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 3,
           "homeTeam": "Chelsea",
           "awayTeam": "Leeds",
+          "kickoffAt": null,
           "actualScore": "1-4",
           "actualScorers": [
             "Emegha",
             "Okafor",
             "Calvert-Lewin",
             "Aaronson"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 4,
           "homeTeam": "Coventry",
           "awayTeam": "Crystal Palace",
+          "kickoffAt": null,
           "actualScore": "3-2",
           "actualScorers": [
             "Awoniyi",
             "Sakamoto",
-            "McNeil (OG)",
             "Pino",
             "Strand Larsen"
+          ],
+          "ownGoals": [
+            "McNeil"
           ]
         },
         {
           "matchIndex": 5,
           "homeTeam": "Tottenham",
           "awayTeam": "Ipswich",
+          "kickoffAt": null,
           "actualScore": "2-0",
           "actualScorers": [
             "Williams-Barnett",
             "Solanke"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 6,
           "homeTeam": "Newcastle",
           "awayTeam": "Arsenal",
+          "kickoffAt": null,
           "actualScore": "2-2",
           "actualScorers": [
             "Barnes",
             "Thiaw",
             "Eze",
             "Madueke"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 7,
           "homeTeam": "Hull",
           "awayTeam": "Brighton",
+          "kickoffAt": null,
           "actualScore": "2-0",
           "actualScorers": [
             "McBurnie"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 8,
           "homeTeam": "Liverpool",
           "awayTeam": "Man Utd",
+          "kickoffAt": null,
           "actualScore": "4-0",
           "actualScorers": [
             "Szoboszlai",
             "Wirtz",
             "Ngumoha",
             "Munoz"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 9,
           "homeTeam": "Brentford",
           "awayTeam": "Everton",
+          "kickoffAt": null,
           "actualScore": "4-0",
           "actualScorers": [
             "Lewis-Potter",
             "Janelt",
             "Carvalho"
-          ]
+          ],
+          "ownGoals": []
         }
       ],
       "predictions": {
@@ -8423,74 +8663,89 @@
     },
     {
       "weekNumber": 12,
+      "deadlineAt": null,
       "fixtures": [
         {
           "matchIndex": 0,
           "homeTeam": "N Forest",
           "awayTeam": "Chelsea",
+          "kickoffAt": null,
           "actualScore": "3-2",
           "actualScorers": [
             "Igor Jesus",
             "Gibbs-White",
             "Emegha"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 1,
           "homeTeam": "Leeds",
           "awayTeam": "Coventry",
+          "kickoffAt": null,
           "actualScore": "3-0",
           "actualScorers": [
             "Calvert-Lewin",
             "Longstaff"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 2,
           "homeTeam": "Man Utd",
           "awayTeam": "Brentford",
+          "kickoffAt": null,
           "actualScore": "0-4",
           "actualScorers": [
             "Wilson",
             "Ajer",
             "Schade"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 3,
           "homeTeam": "Ipswich",
           "awayTeam": "Aston Villa",
+          "kickoffAt": null,
           "actualScore": "2-2",
           "actualScorers": [
             "Davis",
             "Emersonn",
             "Alysson",
             "Gomes"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 4,
           "homeTeam": "Everton",
           "awayTeam": "Liverpool",
+          "kickoffAt": null,
           "actualScore": "1-1",
           "actualScorers": [
-            "Frimpong (OG)",
             "Szoboszlai"
+          ],
+          "ownGoals": [
+            "Frimpong"
           ]
         },
         {
           "matchIndex": 5,
           "homeTeam": "Brighton",
           "awayTeam": "Newcastle",
+          "kickoffAt": null,
           "actualScore": "0-1",
           "actualScorers": [
             "Barnes"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 6,
           "homeTeam": "Crystal Palace",
           "awayTeam": "Hull",
+          "kickoffAt": null,
           "actualScore": "2-3",
           "actualScorers": [
             "Strand Larsen",
@@ -8498,39 +8753,46 @@
             "McBurnie",
             "Slater",
             "Thomas"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 7,
           "homeTeam": "Fulham",
           "awayTeam": "Bournemouth",
+          "kickoffAt": null,
           "actualScore": "1-2",
           "actualScorers": [
             "Muniz",
             "Kluivert",
             "Tavernier"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 8,
           "homeTeam": "Sunderland",
           "awayTeam": "Tottenham",
+          "kickoffAt": null,
           "actualScore": "0-2",
           "actualScorers": [
             "Maddison"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 9,
           "homeTeam": "Arsenal",
           "awayTeam": "Man City",
+          "kickoffAt": null,
           "actualScore": "2-2",
           "actualScorers": [
             "Havertz",
             "Timber",
             "Enzo",
             "Haaland"
-          ]
+          ],
+          "ownGoals": []
         }
       ],
       "predictions": {
@@ -9158,105 +9420,126 @@
     },
     {
       "weekNumber": 13,
+      "deadlineAt": null,
       "fixtures": [
         {
           "matchIndex": 0,
           "homeTeam": "Coventry",
           "awayTeam": "Ipswich",
+          "kickoffAt": null,
           "actualScore": "2-0",
           "actualScorers": [
             "Thomas-Asante"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 1,
           "homeTeam": "Man City",
           "awayTeam": "Leeds",
+          "kickoffAt": null,
           "actualScore": "2-0",
           "actualScorers": [
             "Fernandez",
             "Haaland"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 2,
           "homeTeam": "Hull",
           "awayTeam": "N Forest",
+          "kickoffAt": null,
           "actualScore": "1-1",
           "actualScorers": [
             "Yates",
             "McBurnie"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 3,
           "homeTeam": "Liverpool",
           "awayTeam": "Sunderland",
+          "kickoffAt": null,
           "actualScore": "2-1",
           "actualScorers": [
             "Wirtz",
             "Barcola",
             "Isidor"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 4,
           "homeTeam": "Chelsea",
           "awayTeam": "Crystal Palace",
+          "kickoffAt": null,
           "actualScore": "2-1",
           "actualScorers": [
             "Mateta",
             "Colwill",
             "Estevao"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 5,
           "homeTeam": "Newcastle",
           "awayTeam": "Man Utd",
+          "kickoffAt": null,
           "actualScore": "2-1",
           "actualScorers": [
             "Barnes",
             "Shaw"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 6,
           "homeTeam": "Bournemouth",
           "awayTeam": "Brighton",
+          "kickoffAt": null,
           "actualScore": "0-0",
-          "actualScorers": []
+          "actualScorers": [],
+          "ownGoals": []
         },
         {
           "matchIndex": 7,
           "homeTeam": "Brentford",
           "awayTeam": "Arsenal",
+          "kickoffAt": null,
           "actualScore": "1-1",
           "actualScorers": [
             "Eze",
             "Ouattara"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 8,
           "homeTeam": "Aston Villa",
           "awayTeam": "Everton",
+          "kickoffAt": null,
           "actualScore": "2-1",
           "actualScorers": [
             "O'Brien",
             "Joao Gomes",
             "Madjo"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 9,
           "homeTeam": "Tottenham",
           "awayTeam": "Fulham",
+          "kickoffAt": null,
           "actualScore": "1-1",
           "actualScorers": [
             "Rodrigo Muniz",
             "Bergvall"
-          ]
+          ],
+          "ownGoals": []
         }
       ],
       "predictions": {
@@ -9884,22 +10167,26 @@
     },
     {
       "weekNumber": 14,
+      "deadlineAt": null,
       "fixtures": [
         {
           "matchIndex": 0,
           "homeTeam": "Chelsea",
           "awayTeam": "Liverpool",
+          "kickoffAt": null,
           "actualScore": "3-0",
           "actualScorers": [
             "Caicedo",
             "Emegha",
             "Estevao"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 1,
           "homeTeam": "Aston Villa",
           "awayTeam": "Crystal Palace",
+          "kickoffAt": null,
           "actualScore": "3-3",
           "actualScorers": [
             "Mateta",
@@ -9907,86 +10194,103 @@
             "Alysson",
             "Madjo",
             "Mbaye"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 2,
           "homeTeam": "Bournemouth",
           "awayTeam": "Hull",
+          "kickoffAt": null,
           "actualScore": "0-2",
           "actualScorers": [
             "Gourna-Douath",
             "Belloumi"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 3,
           "homeTeam": "Leeds",
           "awayTeam": "Ipswich",
+          "kickoffAt": null,
           "actualScore": "2-1",
           "actualScorers": [
             "Calvert-Lewin",
             "Florentino"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 4,
           "homeTeam": "Man Utd",
           "awayTeam": "Coventry",
+          "kickoffAt": null,
           "actualScore": "3-1",
           "actualScorers": [
             "Cunha",
             "Fernandes",
             "Rudoni"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 5,
           "homeTeam": "N Forest",
           "awayTeam": "Brighton",
+          "kickoffAt": null,
           "actualScore": "0-0",
-          "actualScorers": []
+          "actualScorers": [],
+          "ownGoals": []
         },
         {
           "matchIndex": 6,
           "homeTeam": "Brentford",
           "awayTeam": "Man City",
+          "kickoffAt": null,
           "actualScore": "1-1",
           "actualScorers": [
             "Thiago",
             "Haaland"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 7,
           "homeTeam": "Everton",
           "awayTeam": "Fulham",
+          "kickoffAt": null,
           "actualScore": "2-2",
           "actualScorers": [
             "Barry",
             "Larsson",
             "Dewsbury-Hall",
             "Tete"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 8,
           "homeTeam": "Newcastle",
           "awayTeam": "Sunderland",
+          "kickoffAt": null,
           "actualScore": "0-1",
           "actualScorers": [
             "Hume"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 9,
           "homeTeam": "Tottenham",
           "awayTeam": "Arsenal",
+          "kickoffAt": null,
           "actualScore": "1-1",
           "actualScorers": [
             "Kudus",
             "Gabriel"
-          ]
+          ],
+          "ownGoals": []
         }
       ],
       "predictions": {
@@ -10614,37 +10918,45 @@
     },
     {
       "weekNumber": 15,
+      "deadlineAt": null,
       "fixtures": [
         {
           "matchIndex": 0,
           "homeTeam": "Fulham",
           "awayTeam": "Brentford",
+          "kickoffAt": null,
           "actualScore": "0-2",
           "actualScorers": [
             "Anthony",
             "Lewis-Potter"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 1,
           "homeTeam": "Ipswich",
           "awayTeam": "Newcastle",
+          "kickoffAt": null,
           "actualScore": "0-3",
           "actualScorers": [
             "Fernandez-Pardo"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 2,
           "homeTeam": "Liverpool",
           "awayTeam": "Leeds",
+          "kickoffAt": null,
           "actualScore": "0-0",
-          "actualScorers": []
+          "actualScorers": [],
+          "ownGoals": []
         },
         {
           "matchIndex": 3,
           "homeTeam": "Man City",
           "awayTeam": "Chelsea",
+          "kickoffAt": null,
           "actualScore": "3-3",
           "actualScorers": [
             "Colwill",
@@ -10652,70 +10964,85 @@
             "Ndiaye",
             "Rogers",
             "Palmer"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 4,
           "homeTeam": "Arsenal",
           "awayTeam": "Bournemouth",
+          "kickoffAt": null,
           "actualScore": "4-1",
           "actualScorers": [
             "Havertz",
             "Hill",
             "Odegaard",
             "Guimaraes"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 5,
           "homeTeam": "Brighton",
           "awayTeam": "Everton",
+          "kickoffAt": null,
           "actualScore": "2-1",
           "actualScorers": [
             "Gross",
             "Kostoulas",
             "Dibling"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 6,
           "homeTeam": "Sunderland",
           "awayTeam": "N Forest",
+          "kickoffAt": null,
           "actualScore": "2-2",
           "actualScorers": [
             "Isidor",
             "Ndoye",
             "Delap",
             "O'Nien"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 7,
           "homeTeam": "Coventry",
           "awayTeam": "Aston Villa",
+          "kickoffAt": null,
           "actualScore": "0-6",
           "actualScorers": [
             "Jackson",
             "Manzambi",
             "Alysson"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 8,
           "homeTeam": "Crystal Palace",
           "awayTeam": "Man Utd",
+          "kickoffAt": null,
           "actualScore": "2-1",
           "actualScorers": [
             "Mateta",
             "Mbeumo"
-          ]
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 9,
           "homeTeam": "Hull",
           "awayTeam": "Tottenham",
-          "actualScore": "",
-          "actualScorers": []
+          "kickoffAt": null,
+          "actualScore": "2-0",
+          "actualScorers": [
+            "McBurnie"
+          ],
+          "ownGoals": []
         }
       ],
       "predictions": {
@@ -10778,7 +11105,7 @@
             "matchIndex": 9,
             "predictedScore": "1-1",
             "predictedScorer": "Solanke",
-            "sheetPoints": null
+            "sheetPoints": 0
           }
         ],
         "Danny Ryder": [
@@ -10840,7 +11167,7 @@
             "matchIndex": 9,
             "predictedScore": "1-1",
             "predictedScorer": "Mcburnie",
-            "sheetPoints": null
+            "sheetPoints": 1
           }
         ],
         "Lester Howley": [
@@ -10902,7 +11229,7 @@
             "matchIndex": 9,
             "predictedScore": "1-2",
             "predictedScorer": "Solanke",
-            "sheetPoints": null
+            "sheetPoints": 0
           }
         ],
         "Martin Shipp": [
@@ -10964,7 +11291,7 @@
             "matchIndex": 9,
             "predictedScore": "1-0",
             "predictedScorer": "Mcburnie",
-            "sheetPoints": null
+            "sheetPoints": 3
           }
         ],
         "Matthew Thomson": [
@@ -11026,7 +11353,7 @@
             "matchIndex": 9,
             "predictedScore": "0-1",
             "predictedScorer": "Solanke",
-            "sheetPoints": null
+            "sheetPoints": 0
           }
         ],
         "Matthew Walker": [
@@ -11088,7 +11415,7 @@
             "matchIndex": 9,
             "predictedScore": "1-2",
             "predictedScorer": "Maddison",
-            "sheetPoints": null
+            "sheetPoints": 0
           }
         ],
         "Michael Power": [
@@ -11150,7 +11477,7 @@
             "matchIndex": 9,
             "predictedScore": "1-1",
             "predictedScorer": "Solanke",
-            "sheetPoints": null
+            "sheetPoints": 0
           }
         ],
         "Sam Farrell": [
@@ -11212,7 +11539,7 @@
             "matchIndex": 9,
             "predictedScore": "1-3",
             "predictedScorer": "Solanke",
-            "sheetPoints": null
+            "sheetPoints": 0
           }
         ],
         "Steve Owen": [
@@ -11274,7 +11601,7 @@
             "matchIndex": 9,
             "predictedScore": "1-2",
             "predictedScorer": "Tonali",
-            "sheetPoints": null
+            "sheetPoints": 0
           }
         ],
         "Tim Nelson": [
@@ -11336,145 +11663,2428 @@
             "matchIndex": 9,
             "predictedScore": "1-2",
             "predictedScorer": "Solanke",
-            "sheetPoints": null
+            "sheetPoints": 0
           }
         ]
       }
     },
     {
       "weekNumber": 16,
+      "deadlineAt": "2026-12-19T12:30:00.000Z",
       "fixtures": [
         {
           "matchIndex": 0,
           "homeTeam": "Brentford",
           "awayTeam": "Newcastle",
-          "actualScore": "",
-          "actualScorers": []
+          "kickoffAt": "2026-12-19T12:30:00.000Z",
+          "actualScore": "1-4",
+          "actualScorers": [
+            "Ouattara",
+            "Barnes",
+            "Joelinton",
+            "Barnes",
+            "Fernandez-Pardo"
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 1,
           "homeTeam": "Bournemouth",
           "awayTeam": "Coventry",
-          "actualScore": "",
-          "actualScorers": []
+          "kickoffAt": "2026-12-19T15:00:00.000Z",
+          "actualScore": "1-1",
+          "actualScorers": [
+            "Silva",
+            "Sakamoto"
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 2,
           "homeTeam": "Leeds",
           "awayTeam": "Fulham",
-          "actualScore": "",
-          "actualScorers": []
+          "kickoffAt": "2026-12-19T15:00:00.000Z",
+          "actualScore": "3-0",
+          "actualScorers": [
+            "Calvert-Lewin",
+            "James",
+            "Calvert-Lewin"
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 3,
           "homeTeam": "Man City",
           "awayTeam": "Hull",
-          "actualScore": "",
-          "actualScorers": []
+          "kickoffAt": "2026-12-19T15:00:00.000Z",
+          "actualScore": "2-1",
+          "actualScorers": [
+            "Haaland",
+            "Haaland",
+            "Ansah"
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 4,
           "homeTeam": "Liverpool",
           "awayTeam": "Tottenham",
-          "actualScore": "",
-          "actualScorers": []
+          "kickoffAt": "2026-12-19T17:30:00.000Z",
+          "actualScore": "2-1",
+          "actualScorers": [
+            "Gakpo",
+            "Maddison",
+            "Gakpo"
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 5,
           "homeTeam": "Brighton",
           "awayTeam": "Ipswich",
-          "actualScore": "",
-          "actualScorers": []
+          "kickoffAt": "2026-12-20T14:00:00.000Z",
+          "actualScore": "4-0",
+          "actualScorers": [
+            "Gomez",
+            "Gomez",
+            "Gross"
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 6,
           "homeTeam": "N Forest",
           "awayTeam": "Everton",
-          "actualScore": "",
-          "actualScorers": []
+          "kickoffAt": "2026-12-20T14:00:00.000Z",
+          "actualScore": "2-1",
+          "actualScorers": [
+            "Ndoye",
+            "Delap"
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 7,
           "homeTeam": "Sunderland",
           "awayTeam": "Crystal Palace",
-          "actualScore": "",
-          "actualScorers": []
+          "kickoffAt": "2026-12-20T14:00:00.000Z",
+          "actualScore": "2-2",
+          "actualScorers": [
+            "Osorio",
+            "Osorio",
+            "Mukiele"
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 8,
           "homeTeam": "Arsenal",
           "awayTeam": "Man Utd",
-          "actualScore": "",
-          "actualScorers": []
+          "kickoffAt": "2026-12-20T16:30:00.000Z",
+          "actualScore": "3-2",
+          "actualScorers": [
+            "Tzolis",
+            "Hincapie",
+            "Fernandes",
+            "Havertz",
+            "Fernandes"
+          ],
+          "ownGoals": []
         },
         {
           "matchIndex": 9,
           "homeTeam": "Chelsea",
           "awayTeam": "Aston Villa",
-          "actualScore": "",
-          "actualScorers": []
+          "kickoffAt": "2026-12-21T20:00:00.000Z",
+          "actualScore": "0-2",
+          "actualScorers": [
+            "Alysson",
+            "Alysson"
+          ],
+          "ownGoals": []
         }
       ],
       "predictions": {
         "Alex Jennings": [
           {
             "matchIndex": 0,
-            "predictedScore": "",
-            "predictedScorer": "",
+            "predictedScore": "2-1",
+            "predictedScorer": "Thiago",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 1,
+            "predictedScore": "3-0",
+            "predictedScorer": "Evanilson",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 2,
+            "predictedScore": "2-0",
+            "predictedScorer": "Calvert-Lewin",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 3,
+            "predictedScore": "3-1",
+            "predictedScorer": "Haaland",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 4,
+            "predictedScore": "1-1",
+            "predictedScorer": "Isak",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 5,
+            "predictedScore": "2-0",
+            "predictedScorer": "Kostoulas",
+            "sheetPoints": 2
+          },
+          {
+            "matchIndex": 6,
+            "predictedScore": "1-1",
+            "predictedScorer": "Delap",
+            "sheetPoints": 1
+          },
+          {
+            "matchIndex": 7,
+            "predictedScore": "1-0",
+            "predictedScorer": "Isidor",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 8,
+            "predictedScore": "3-1",
+            "predictedScorer": "Havertz",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 9,
+            "predictedScore": "1-1",
+            "predictedScorer": "Jackson",
+            "sheetPoints": 0
+          }
+        ],
+        "Danny Ryder": [
+          {
+            "matchIndex": 0,
+            "predictedScore": "3-0",
+            "predictedScorer": "Thiago",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 1,
+            "predictedScore": "3-1",
+            "predictedScorer": "Evanilson",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 2,
+            "predictedScore": "3-1",
+            "predictedScorer": "Calvert-Lewin",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 3,
+            "predictedScore": "3-2",
+            "predictedScorer": "Haaland",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 4,
+            "predictedScore": "1-1",
+            "predictedScorer": "Solanke",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 5,
+            "predictedScore": "4-1",
+            "predictedScorer": "Kostoulas",
+            "sheetPoints": 2
+          },
+          {
+            "matchIndex": 6,
+            "predictedScore": "2-1",
+            "predictedScorer": "Gibbs White",
+            "sheetPoints": 5
+          },
+          {
+            "matchIndex": 7,
+            "predictedScore": "3-1",
+            "predictedScorer": "Isildor",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 8,
+            "predictedScore": "2-1",
+            "predictedScorer": "Cunha",
+            "sheetPoints": 2
+          },
+          {
+            "matchIndex": 9,
+            "predictedScore": "1-1",
+            "predictedScorer": "Rogers",
+            "sheetPoints": 0
+          }
+        ],
+        "Lester Howley": [
+          {
+            "matchIndex": 0,
+            "predictedScore": "2-2",
+            "predictedScorer": "thiago",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 1,
+            "predictedScore": "3-1",
+            "predictedScorer": "evanilson",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 2,
+            "predictedScore": "1-1",
+            "predictedScorer": "Calvert-Lewin",
+            "sheetPoints": 1
+          },
+          {
+            "matchIndex": 3,
+            "predictedScore": "3-0",
+            "predictedScorer": "haaland",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 4,
+            "predictedScore": "2-1",
+            "predictedScorer": "macalister",
+            "sheetPoints": 5
+          },
+          {
+            "matchIndex": 5,
+            "predictedScore": "2-1",
+            "predictedScorer": "gross",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 6,
+            "predictedScore": "2-0",
+            "predictedScorer": "gibbswhite",
+            "sheetPoints": 2
+          },
+          {
+            "matchIndex": 7,
+            "predictedScore": "1-2",
+            "predictedScorer": "mateta",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 8,
+            "predictedScore": "2-0",
+            "predictedScorer": "havertz",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 9,
+            "predictedScore": "3-3",
+            "predictedScorer": "palmer",
+            "sheetPoints": 0
+          }
+        ],
+        "Martin Shipp": [
+          {
+            "matchIndex": 0,
+            "predictedScore": "2-1",
+            "predictedScorer": "potter",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 1,
+            "predictedScore": "3-0",
+            "predictedScorer": "evanilson",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 2,
+            "predictedScore": "2-1",
+            "predictedScorer": "Calvert-Lewin",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 3,
+            "predictedScore": "4-0",
+            "predictedScorer": "Haaland",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 4,
+            "predictedScore": "0-0",
+            "predictedScorer": "NGS",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 5,
+            "predictedScore": "2-0",
+            "predictedScorer": "gross",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 6,
+            "predictedScore": "2-1",
+            "predictedScorer": "Gibbs white",
+            "sheetPoints": 5
+          },
+          {
+            "matchIndex": 7,
+            "predictedScore": "0-1",
+            "predictedScorer": "mateta",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 8,
+            "predictedScore": "3-0",
+            "predictedScorer": "havertz",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 9,
+            "predictedScore": "2-2",
+            "predictedScorer": "Rogers",
+            "sheetPoints": 0
+          }
+        ],
+        "Matthew Thomson": [
+          {
+            "matchIndex": 0,
+            "predictedScore": "1-1",
+            "predictedScorer": "Wissa",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 1,
+            "predictedScore": "3-0",
+            "predictedScorer": "Evanilson",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 2,
+            "predictedScore": "3-1",
+            "predictedScorer": "Calvert-Lewin",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 3,
+            "predictedScore": "3-1",
+            "predictedScorer": "Haaland",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 4,
+            "predictedScore": "1-2",
+            "predictedScorer": "Solanke",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 5,
+            "predictedScore": "3-0",
+            "predictedScorer": "Tzimas",
+            "sheetPoints": 2
+          },
+          {
+            "matchIndex": 6,
+            "predictedScore": "1-3",
+            "predictedScorer": "Barry",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 7,
+            "predictedScore": "0-0",
+            "predictedScorer": "NGS",
+            "sheetPoints": 2
+          },
+          {
+            "matchIndex": 8,
+            "predictedScore": "3-0",
+            "predictedScorer": "Saka",
+            "sheetPoints": 2
+          },
+          {
+            "matchIndex": 9,
+            "predictedScore": "1-1",
+            "predictedScorer": "Palmer",
+            "sheetPoints": 0
+          }
+        ],
+        "Matthew Walker": [
+          {
+            "matchIndex": 0,
+            "predictedScore": "2-1",
+            "predictedScorer": "Anthony",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 1,
+            "predictedScore": "3-1",
+            "predictedScorer": "Evanilson",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 2,
+            "predictedScore": "2-0",
+            "predictedScorer": "Calvert-Lewin",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 3,
+            "predictedScore": "2-0",
+            "predictedScorer": "Haaland",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 4,
+            "predictedScore": "2-1",
+            "predictedScorer": "Isak",
+            "sheetPoints": 5
+          },
+          {
+            "matchIndex": 5,
+            "predictedScore": "3-0",
+            "predictedScorer": "Gross",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 6,
+            "predictedScore": "1-0",
+            "predictedScorer": "Delap",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 7,
+            "predictedScore": "1-2",
+            "predictedScorer": "Mateta",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 8,
+            "predictedScore": "3-0",
+            "predictedScorer": "Havertz",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 9,
+            "predictedScore": "3-2",
+            "predictedScorer": "Palmer",
+            "sheetPoints": 0
+          }
+        ],
+        "Michael Power": [
+          {
+            "matchIndex": 0,
+            "predictedScore": "1-1",
+            "predictedScorer": "Thiago",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 1,
+            "predictedScore": "2-0",
+            "predictedScorer": "Kluivert",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 2,
+            "predictedScore": "2-1",
+            "predictedScorer": "Calvert-Lewin",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 3,
+            "predictedScore": "3-0",
+            "predictedScorer": "Haaland",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 4,
+            "predictedScore": "2-1",
+            "predictedScorer": "Szoboszlai",
+            "sheetPoints": 5
+          },
+          {
+            "matchIndex": 5,
+            "predictedScore": "2-0",
+            "predictedScorer": "Gross",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 6,
+            "predictedScore": "1-0",
+            "predictedScorer": "Gibbs-White",
+            "sheetPoints": 2
+          },
+          {
+            "matchIndex": 7,
+            "predictedScore": "1-1",
+            "predictedScorer": "Mateta",
+            "sheetPoints": 2
+          },
+          {
+            "matchIndex": 8,
+            "predictedScore": "2-1",
+            "predictedScorer": "Ødegaard",
+            "sheetPoints": 2
+          },
+          {
+            "matchIndex": 9,
+            "predictedScore": "2-1",
+            "predictedScorer": "Palmer",
+            "sheetPoints": 0
+          }
+        ],
+        "Sam Farrell": [
+          {
+            "matchIndex": 0,
+            "predictedScore": "2-1",
+            "predictedScorer": "Thiago",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 1,
+            "predictedScore": "3-0",
+            "predictedScorer": "Evanilson",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 2,
+            "predictedScore": "2-1",
+            "predictedScorer": "Calvert-Lewin",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 3,
+            "predictedScore": "3-0",
+            "predictedScorer": "Haaland",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 4,
+            "predictedScore": "2-1",
+            "predictedScorer": "Isak",
+            "sheetPoints": 5
+          },
+          {
+            "matchIndex": 5,
+            "predictedScore": "2-0",
+            "predictedScorer": "Kostoulas",
+            "sheetPoints": 2
+          },
+          {
+            "matchIndex": 6,
+            "predictedScore": "1-1",
+            "predictedScorer": "Barry",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 7,
+            "predictedScore": "1-2",
+            "predictedScorer": "Mateta",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 8,
+            "predictedScore": "2-0",
+            "predictedScorer": "Havertz",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 9,
+            "predictedScore": "2-2",
+            "predictedScorer": "Madjo",
+            "sheetPoints": 0
+          }
+        ],
+        "Steve Owen": [
+          {
+            "matchIndex": 0,
+            "predictedScore": "2-2",
+            "predictedScorer": "Thiago",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 1,
+            "predictedScore": "2-0",
+            "predictedScorer": "Evanilson",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 2,
+            "predictedScore": "1-1",
+            "predictedScorer": "Muniz",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 3,
+            "predictedScore": "3-0",
+            "predictedScorer": "Haaland",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 4,
+            "predictedScore": "2-1",
+            "predictedScorer": "Isak",
+            "sheetPoints": 5
+          },
+          {
+            "matchIndex": 5,
+            "predictedScore": "2-0",
+            "predictedScorer": "Gomez",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 6,
+            "predictedScore": "1-0",
+            "predictedScorer": "Gibbs-White",
+            "sheetPoints": 2
+          },
+          {
+            "matchIndex": 7,
+            "predictedScore": "1-0",
+            "predictedScorer": "Brobbey",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 8,
+            "predictedScore": "3-1",
+            "predictedScorer": "Rice",
+            "sheetPoints": 2
+          },
+          {
+            "matchIndex": 9,
+            "predictedScore": "2-2",
+            "predictedScorer": "Rogers",
+            "sheetPoints": 0
+          }
+        ],
+        "Tim Nelson": [
+          {
+            "matchIndex": 0,
+            "predictedScore": "1-1",
+            "predictedScorer": "Thiago",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 1,
+            "predictedScore": "2-0",
+            "predictedScorer": "Evanilson",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 2,
+            "predictedScore": "1-1",
+            "predictedScorer": "Calvert-Lewin",
+            "sheetPoints": 1
+          },
+          {
+            "matchIndex": 3,
+            "predictedScore": "3-1",
+            "predictedScorer": "Haaland",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 4,
+            "predictedScore": "4-1",
+            "predictedScorer": "Isak",
+            "sheetPoints": 2
+          },
+          {
+            "matchIndex": 5,
+            "predictedScore": "3-1",
+            "predictedScorer": "Kostosulos",
+            "sheetPoints": 2
+          },
+          {
+            "matchIndex": 6,
+            "predictedScore": "1-0",
+            "predictedScorer": "Delap",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 7,
+            "predictedScore": "2-1",
+            "predictedScorer": "Brobbey",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 8,
+            "predictedScore": "2-0",
+            "predictedScorer": "Havertz",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 9,
+            "predictedScore": "2-2",
+            "predictedScorer": "Rodgers",
+            "sheetPoints": 0
+          }
+        ]
+      }
+    },
+    {
+      "weekNumber": 17,
+      "deadlineAt": "2026-12-26T12:30:00.000Z",
+      "fixtures": [
+        {
+          "matchIndex": 0,
+          "homeTeam": "Aston Villa",
+          "awayTeam": "Leeds",
+          "kickoffAt": "2026-12-26T12:30:00.000Z",
+          "actualScore": "2-0",
+          "actualScorers": [
+            "Jackson"
+          ],
+          "ownGoals": []
+        },
+        {
+          "matchIndex": 1,
+          "homeTeam": "Everton",
+          "awayTeam": "Sunderland",
+          "kickoffAt": "2026-12-26T15:00:00.000Z",
+          "actualScore": "0-2",
+          "actualScorers": [
+            "Angulo",
+            "Sadiki"
+          ],
+          "ownGoals": []
+        },
+        {
+          "matchIndex": 2,
+          "homeTeam": "Fulham",
+          "awayTeam": "Brighton",
+          "kickoffAt": "2026-12-26T15:00:00.000Z",
+          "actualScore": "0-4",
+          "actualScorers": [
+            "Hinshelwood",
+            "Kostoulas",
+            "Ayari"
+          ],
+          "ownGoals": []
+        },
+        {
+          "matchIndex": 3,
+          "homeTeam": "Ipswich",
+          "awayTeam": "Brentford",
+          "kickoffAt": "2026-12-26T15:00:00.000Z",
+          "actualScore": "0-0",
+          "actualScorers": [],
+          "ownGoals": []
+        },
+        {
+          "matchIndex": 4,
+          "homeTeam": "Tottenham",
+          "awayTeam": "Bournemouth",
+          "kickoffAt": "2026-12-26T15:00:00.000Z",
+          "actualScore": "1-0",
+          "actualScorers": [
+            "Maddison"
+          ],
+          "ownGoals": []
+        },
+        {
+          "matchIndex": 5,
+          "homeTeam": "Hull",
+          "awayTeam": "Liverpool",
+          "kickoffAt": "2026-12-26T17:30:00.000Z",
+          "actualScore": "1-1",
+          "actualScorers": [
+            "Mac Allister",
+            "Egan"
+          ],
+          "ownGoals": []
+        },
+        {
+          "matchIndex": 6,
+          "homeTeam": "Newcastle",
+          "awayTeam": "Man City",
+          "kickoffAt": "2026-12-26T20:00:00.000Z",
+          "actualScore": "1-2",
+          "actualScorers": [
+            "Haaland",
+            "Murphy",
+            "Doku"
+          ],
+          "ownGoals": []
+        },
+        {
+          "matchIndex": 7,
+          "homeTeam": "Coventry",
+          "awayTeam": "Chelsea",
+          "kickoffAt": "2026-12-27T14:00:00.000Z",
+          "actualScore": "1-3",
+          "actualScorers": [
+            "Pedro",
+            "Mason-Clark"
+          ],
+          "ownGoals": []
+        },
+        {
+          "matchIndex": 8,
+          "homeTeam": "Man Utd",
+          "awayTeam": "N Forest",
+          "kickoffAt": "2026-12-27T16:30:00.000Z",
+          "actualScore": "2-0",
+          "actualScorers": [
+            "Tielemans",
+            "Rashford"
+          ],
+          "ownGoals": []
+        },
+        {
+          "matchIndex": 9,
+          "homeTeam": "Crystal Palace",
+          "awayTeam": "Arsenal",
+          "kickoffAt": "2026-12-27T19:00:00.000Z",
+          "actualScore": "1-1",
+          "actualScorers": [
+            "Havertz",
+            "Disasi"
+          ],
+          "ownGoals": []
+        }
+      ],
+      "predictions": {
+        "Alex Jennings": [
+          {
+            "matchIndex": 0,
+            "predictedScore": "2-1",
+            "predictedScorer": "Jackson",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 1,
+            "predictedScore": "1-1",
+            "predictedScorer": "Barry",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 2,
+            "predictedScore": "1-2",
+            "predictedScorer": "kostoulas",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 3,
+            "predictedScore": "0-2",
+            "predictedScorer": "Thiago",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 4,
+            "predictedScore": "2-1",
+            "predictedScorer": "Solanke",
+            "sheetPoints": 2
+          },
+          {
+            "matchIndex": 5,
+            "predictedScore": "0-2",
+            "predictedScorer": "Isak",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 6,
+            "predictedScore": "0-1",
+            "predictedScorer": "Haaland",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 7,
+            "predictedScore": "1-2",
+            "predictedScorer": "Rogers",
+            "sheetPoints": 2
+          },
+          {
+            "matchIndex": 8,
+            "predictedScore": "2-1",
+            "predictedScorer": "Fernandes",
+            "sheetPoints": 2
+          },
+          {
+            "matchIndex": 9,
+            "predictedScore": "0-2",
+            "predictedScorer": "Havertz",
+            "sheetPoints": 1
+          }
+        ],
+        "Danny Ryder": [
+          {
+            "matchIndex": 0,
+            "predictedScore": "2-1",
+            "predictedScorer": "Jackson",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 1,
+            "predictedScore": "2-0",
+            "predictedScorer": "Dewsbury-Hall",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 2,
+            "predictedScore": "1-1",
+            "predictedScorer": "Muniz",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 3,
+            "predictedScore": "0-2",
+            "predictedScorer": "Thiago",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 4,
+            "predictedScore": "1-2",
+            "predictedScorer": "Evanilson",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 5,
+            "predictedScore": "3-1",
+            "predictedScorer": "McBurnie",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 6,
+            "predictedScore": "2-2",
+            "predictedScorer": "Haaland",
+            "sheetPoints": 1
+          },
+          {
+            "matchIndex": 7,
+            "predictedScore": "0-1",
+            "predictedScorer": "Rogers",
+            "sheetPoints": 2
+          },
+          {
+            "matchIndex": 8,
+            "predictedScore": "2-1",
+            "predictedScorer": "Fernandes",
+            "sheetPoints": 2
+          },
+          {
+            "matchIndex": 9,
+            "predictedScore": "1-2",
+            "predictedScorer": "Havertz",
+            "sheetPoints": 1
+          }
+        ],
+        "Lester Howley": [
+          {
+            "matchIndex": 0,
+            "predictedScore": "1-1",
+            "predictedScorer": "Jackson",
+            "sheetPoints": 1
+          },
+          {
+            "matchIndex": 1,
+            "predictedScore": "1-0",
+            "predictedScorer": "Barry",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 2,
+            "predictedScore": "1-2",
+            "predictedScorer": "Kostoulas",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 3,
+            "predictedScore": "0-2",
+            "predictedScorer": "Thiago",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 4,
+            "predictedScore": "2-2",
+            "predictedScorer": "Evanilson",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 5,
+            "predictedScore": "1-2",
+            "predictedScorer": "Isak",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 6,
+            "predictedScore": "1-3",
+            "predictedScorer": "Haaland",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 7,
+            "predictedScore": "1-3",
+            "predictedScorer": "pedro",
+            "sheetPoints": 6
+          },
+          {
+            "matchIndex": 8,
+            "predictedScore": "1-2",
+            "predictedScorer": "Gibbs-White",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 9,
+            "predictedScore": "1-3",
+            "predictedScorer": "Havertz",
+            "sheetPoints": 1
+          }
+        ],
+        "Martin Shipp": [
+          {
+            "matchIndex": 0,
+            "predictedScore": "2-2",
+            "predictedScorer": "Jackson",
+            "sheetPoints": 1
+          },
+          {
+            "matchIndex": 1,
+            "predictedScore": "2-1",
+            "predictedScorer": "Barry",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 2,
+            "predictedScore": "1-3",
+            "predictedScorer": "gross",
+            "sheetPoints": 2
+          },
+          {
+            "matchIndex": 3,
+            "predictedScore": "0-2",
+            "predictedScorer": "outtara",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 4,
+            "predictedScore": "1-1",
+            "predictedScorer": "evanilson",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 5,
+            "predictedScore": "1-2",
+            "predictedScorer": "wirtz",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 6,
+            "predictedScore": "1-2",
+            "predictedScorer": "Haaland",
+            "sheetPoints": 6
+          },
+          {
+            "matchIndex": 7,
+            "predictedScore": "1-3",
+            "predictedScorer": "rogers",
+            "sheetPoints": 5
+          },
+          {
+            "matchIndex": 8,
+            "predictedScore": "1-1",
+            "predictedScorer": "Fernandes",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 9,
+            "predictedScore": "0-2",
+            "predictedScorer": "havertz",
+            "sheetPoints": 1
+          }
+        ],
+        "Matthew Thomson": [
+          {
+            "matchIndex": 0,
+            "predictedScore": "1-1",
+            "predictedScorer": "Alyson",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 1,
+            "predictedScore": "2-0",
+            "predictedScorer": "Barry",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 2,
+            "predictedScore": "1-2",
+            "predictedScorer": "Gross",
+            "sheetPoints": 2
+          },
+          {
+            "matchIndex": 3,
+            "predictedScore": "1-3",
+            "predictedScorer": "Thiago",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 4,
+            "predictedScore": "1-2",
+            "predictedScorer": "Evanilson",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 5,
+            "predictedScore": "1-1",
+            "predictedScorer": "Isak",
+            "sheetPoints": 5
+          },
+          {
+            "matchIndex": 6,
+            "predictedScore": "3-1",
+            "predictedScorer": "Barnes",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 7,
+            "predictedScore": "0-3",
+            "predictedScorer": "Palmer",
+            "sheetPoints": 2
+          },
+          {
+            "matchIndex": 8,
+            "predictedScore": "3-1",
+            "predictedScorer": "Fernandez",
+            "sheetPoints": 2
+          },
+          {
+            "matchIndex": 9,
+            "predictedScore": "1-3",
+            "predictedScorer": "Havertz",
+            "sheetPoints": 1
+          }
+        ],
+        "Matthew Walker": [
+          {
+            "matchIndex": 0,
+            "predictedScore": "2-1",
+            "predictedScorer": "Jackson",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 1,
+            "predictedScore": "1-0",
+            "predictedScorer": "Grealish",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 2,
+            "predictedScore": "1-2",
+            "predictedScorer": "Gross",
+            "sheetPoints": 2
+          },
+          {
+            "matchIndex": 3,
+            "predictedScore": "1-2",
+            "predictedScorer": "Thiago",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 4,
+            "predictedScore": "2-2",
+            "predictedScorer": "Solanke",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 5,
+            "predictedScore": "1-2",
+            "predictedScorer": "Munoz",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 6,
+            "predictedScore": "1-2",
+            "predictedScorer": "Haaland",
+            "sheetPoints": 6
+          },
+          {
+            "matchIndex": 7,
+            "predictedScore": "0-2",
+            "predictedScorer": "Palmer",
+            "sheetPoints": 2
+          },
+          {
+            "matchIndex": 8,
+            "predictedScore": "1-2",
+            "predictedScorer": "Gibbs-White",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 9,
+            "predictedScore": "1-2",
+            "predictedScorer": "Havertz",
+            "sheetPoints": 1
+          }
+        ],
+        "Michael Power": [
+          {
+            "matchIndex": 0,
+            "predictedScore": "2-1",
+            "predictedScorer": "Jackson",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 1,
+            "predictedScore": "1-0",
+            "predictedScorer": "Barry",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 2,
+            "predictedScore": "1-1",
+            "predictedScorer": "Gross",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 3,
+            "predictedScore": "1-2",
+            "predictedScorer": "Thiago",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 4,
+            "predictedScore": "2-1",
+            "predictedScorer": "Solanke",
+            "sheetPoints": 2
+          },
+          {
+            "matchIndex": 5,
+            "predictedScore": "1-2",
+            "predictedScorer": "Isak",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 6,
+            "predictedScore": "1-2",
+            "predictedScorer": "Haaland",
+            "sheetPoints": 6
+          },
+          {
+            "matchIndex": 7,
+            "predictedScore": "1-2",
+            "predictedScorer": "Rogers",
+            "sheetPoints": 2
+          },
+          {
+            "matchIndex": 8,
+            "predictedScore": "2-1",
+            "predictedScorer": "Fernandes",
+            "sheetPoints": 2
+          },
+          {
+            "matchIndex": 9,
+            "predictedScore": "1-2",
+            "predictedScorer": "Havertz",
+            "sheetPoints": 1
+          }
+        ],
+        "Sam Farrell": [
+          {
+            "matchIndex": 0,
+            "predictedScore": "2-2",
+            "predictedScorer": "Jackson",
+            "sheetPoints": 1
+          },
+          {
+            "matchIndex": 1,
+            "predictedScore": "1-1",
+            "predictedScorer": "Dewsbury-Hall",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 2,
+            "predictedScore": "0-3",
+            "predictedScorer": "Gross",
+            "sheetPoints": 2
+          },
+          {
+            "matchIndex": 3,
+            "predictedScore": "0-2",
+            "predictedScorer": "Thiago",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 4,
+            "predictedScore": "2-1",
+            "predictedScorer": "Maddison",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 5,
+            "predictedScore": "1-2",
+            "predictedScorer": "Wirtz",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 6,
+            "predictedScore": "2-2",
+            "predictedScorer": "Haaland",
+            "sheetPoints": 1
+          },
+          {
+            "matchIndex": 7,
+            "predictedScore": "1-2",
+            "predictedScorer": "Rogers",
+            "sheetPoints": 2
+          },
+          {
+            "matchIndex": 8,
+            "predictedScore": "3-1",
+            "predictedScorer": "Fernandes",
+            "sheetPoints": 2
+          },
+          {
+            "matchIndex": 9,
+            "predictedScore": "1-3",
+            "predictedScorer": "Havertz",
+            "sheetPoints": 1
+          }
+        ],
+        "Steve Owen": [
+          {
+            "matchIndex": 0,
+            "predictedScore": "2-1",
+            "predictedScorer": "Jackson",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 1,
+            "predictedScore": "2-1",
+            "predictedScorer": "Barry",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 2,
+            "predictedScore": "1-1",
+            "predictedScorer": "Muniz",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 3,
+            "predictedScore": "2-2",
+            "predictedScorer": "Emersonn",
+            "sheetPoints": 2
+          },
+          {
+            "matchIndex": 4,
+            "predictedScore": "2-2",
+            "predictedScorer": "Kudus",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 5,
+            "predictedScore": "1-1",
+            "predictedScorer": "McBurnie",
+            "sheetPoints": 5
+          },
+          {
+            "matchIndex": 6,
+            "predictedScore": "1-3",
+            "predictedScorer": "Haaland",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 7,
+            "predictedScore": "2-3",
+            "predictedScorer": "Pedro",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 8,
+            "predictedScore": "2-1",
+            "predictedScorer": "Mbeumo",
+            "sheetPoints": 2
+          },
+          {
+            "matchIndex": 9,
+            "predictedScore": "1-1",
+            "predictedScorer": "Pino",
+            "sheetPoints": 5
+          }
+        ],
+        "Tim Nelson": [
+          {
+            "matchIndex": 0,
+            "predictedScore": "3-1",
+            "predictedScorer": "Jackson",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 1,
+            "predictedScore": "2-0",
+            "predictedScorer": "Barry",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 2,
+            "predictedScore": "1-1",
+            "predictedScorer": "Kostoulas",
+            "sheetPoints": 1
+          },
+          {
+            "matchIndex": 3,
+            "predictedScore": "2-2",
+            "predictedScorer": "Thiago",
+            "sheetPoints": 2
+          },
+          {
+            "matchIndex": 4,
+            "predictedScore": "2-2",
+            "predictedScorer": "Maddison",
+            "sheetPoints": 1
+          },
+          {
+            "matchIndex": 5,
+            "predictedScore": "0-2",
+            "predictedScorer": "wirtz",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 6,
+            "predictedScore": "1-2",
+            "predictedScorer": "haaland",
+            "sheetPoints": 6
+          },
+          {
+            "matchIndex": 7,
+            "predictedScore": "1-3",
+            "predictedScorer": "Rodgers",
+            "sheetPoints": 5
+          },
+          {
+            "matchIndex": 8,
+            "predictedScore": "2-1",
+            "predictedScorer": "mbuemo",
+            "sheetPoints": 2
+          },
+          {
+            "matchIndex": 9,
+            "predictedScore": "0-2",
+            "predictedScorer": "havertz",
+            "sheetPoints": 1
+          }
+        ]
+      }
+    },
+    {
+      "weekNumber": 18,
+      "deadlineAt": "2026-12-29T19:30:00.000Z",
+      "fixtures": [
+        {
+          "matchIndex": 0,
+          "homeTeam": "Tottenham",
+          "awayTeam": "Brighton",
+          "kickoffAt": "2026-12-29T19:30:00.000Z",
+          "actualScore": "1-1",
+          "actualScorers": [
+            "Marmoush",
+            "Kostoulas"
+          ],
+          "ownGoals": []
+        },
+        {
+          "matchIndex": 1,
+          "homeTeam": "Hull",
+          "awayTeam": "Leeds",
+          "kickoffAt": "2026-12-29T19:30:00.000Z",
+          "actualScore": "0-5",
+          "actualScorers": [
+            "Calvert-Lewin",
+            "Justin",
+            "Elvedi",
+            "Stach"
+          ],
+          "ownGoals": []
+        },
+        {
+          "matchIndex": 2,
+          "homeTeam": "Everton",
+          "awayTeam": "Man City",
+          "kickoffAt": "2026-12-29T20:15:00.000Z",
+          "actualScore": "0-0",
+          "actualScorers": [],
+          "ownGoals": []
+        },
+        {
+          "matchIndex": 3,
+          "homeTeam": "Crystal Palace",
+          "awayTeam": "Bournemouth",
+          "kickoffAt": "2026-12-30T19:30:00.000Z",
+          "actualScore": "0-2",
+          "actualScorers": [
+            "Brooks",
+            "Kluivert"
+          ],
+          "ownGoals": []
+        },
+        {
+          "matchIndex": 4,
+          "homeTeam": "Fulham",
+          "awayTeam": "Arsenal",
+          "kickoffAt": "2026-12-30T19:30:00.000Z",
+          "actualScore": "1-2",
+          "actualScorers": [
+            "Bassey",
+            "Hincapie",
+            "Tzolis"
+          ],
+          "ownGoals": []
+        },
+        {
+          "matchIndex": 5,
+          "homeTeam": "Man Utd",
+          "awayTeam": "Sunderland",
+          "kickoffAt": "2026-12-30T19:30:00.000Z",
+          "actualScore": "2-0",
+          "actualScorers": [
+            "Rashford",
+            "Fernandes"
+          ],
+          "ownGoals": []
+        },
+        {
+          "matchIndex": 6,
+          "homeTeam": "Newcastle",
+          "awayTeam": "N Forest",
+          "kickoffAt": "2026-12-30T19:30:00.000Z",
+          "actualScore": "2-2",
+          "actualScorers": [
+            "Barnes",
+            "Delap",
+            "Gibbs-White"
+          ],
+          "ownGoals": []
+        },
+        {
+          "matchIndex": 7,
+          "homeTeam": "Coventry",
+          "awayTeam": "Brentford",
+          "kickoffAt": "2026-12-30T19:30:00.000Z",
+          "actualScore": "1-3",
+          "actualScorers": [
+            "Anthony",
+            "Rudoni",
+            "Thiago",
+            "Carvalho"
+          ],
+          "ownGoals": []
+        },
+        {
+          "matchIndex": 8,
+          "homeTeam": "Aston Villa",
+          "awayTeam": "Liverpool",
+          "kickoffAt": "2026-12-30T20:15:00.000Z",
+          "actualScore": "2-5",
+          "actualScorers": [
+            "Torres",
+            "McGinn",
+            "Nyoni",
+            "Mac Allister",
+            "Chiesa",
+            "Koumas",
+            "Wirtz"
+          ],
+          "ownGoals": []
+        },
+        {
+          "matchIndex": 9,
+          "homeTeam": "Ipswich",
+          "awayTeam": "Chelsea",
+          "kickoffAt": "2026-12-30T20:15:00.000Z",
+          "actualScore": "0-4",
+          "actualScorers": [
+            "Caicedo",
+            "Rogers",
+            "Joao Pedro",
+            "Pedro"
+          ],
+          "ownGoals": []
+        }
+      ],
+      "predictions": {
+        "Alex Jennings": [
+          {
+            "matchIndex": 0,
+            "predictedScore": "1-1",
+            "predictedScorer": "Solanke",
+            "sheetPoints": 5
+          },
+          {
+            "matchIndex": 1,
+            "predictedScore": "2-2",
+            "predictedScorer": "Mcburnie",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 2,
+            "predictedScore": "1-3",
+            "predictedScorer": "Haaland",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 3,
+            "predictedScore": "2-1",
+            "predictedScorer": "Pino",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 4,
+            "predictedScore": "1-2",
+            "predictedScorer": "Havertz",
+            "sheetPoints": 5
+          },
+          {
+            "matchIndex": 5,
+            "predictedScore": "1-0",
+            "predictedScorer": "Rashford",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 6,
+            "predictedScore": "2-1",
+            "predictedScorer": "Barnes",
+            "sheetPoints": 1
+          },
+          {
+            "matchIndex": 7,
+            "predictedScore": "0-2",
+            "predictedScorer": "Schade",
+            "sheetPoints": 2
+          },
+          {
+            "matchIndex": 8,
+            "predictedScore": "1-1",
+            "predictedScorer": "Jackson",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 9,
+            "predictedScore": "1-2",
+            "predictedScorer": "Palmer",
+            "sheetPoints": 2
+          }
+        ],
+        "Danny Ryder": [
+          {
+            "matchIndex": 0,
+            "predictedScore": "1-2",
+            "predictedScorer": "Kostoulas",
+            "sheetPoints": 1
+          },
+          {
+            "matchIndex": 1,
+            "predictedScore": "1-1",
+            "predictedScorer": "Calvert-Lewin",
+            "sheetPoints": 1
+          },
+          {
+            "matchIndex": 2,
+            "predictedScore": "0-1",
+            "predictedScorer": "Haaland",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 3,
+            "predictedScore": "1-2",
+            "predictedScorer": "Evanilson",
+            "sheetPoints": 2
+          },
+          {
+            "matchIndex": 4,
+            "predictedScore": "1-3",
+            "predictedScorer": "Havertz",
+            "sheetPoints": 2
+          },
+          {
+            "matchIndex": 5,
+            "predictedScore": "3-2",
+            "predictedScorer": "Fernandes",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 6,
+            "predictedScore": "2-2",
+            "predictedScorer": "Barnes",
+            "sheetPoints": 6
+          },
+          {
+            "matchIndex": 7,
+            "predictedScore": "1-3",
+            "predictedScorer": "Thiago",
+            "sheetPoints": 6
+          },
+          {
+            "matchIndex": 8,
+            "predictedScore": "2-1",
+            "predictedScorer": "Jackson",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 9,
+            "predictedScore": "1-3",
+            "predictedScorer": "Rogers",
+            "sheetPoints": 3
+          }
+        ],
+        "Lester Howley": [
+          {
+            "matchIndex": 0,
+            "predictedScore": "1-1",
+            "predictedScorer": "Solanke",
+            "sheetPoints": 5
+          },
+          {
+            "matchIndex": 1,
+            "predictedScore": "0-1",
+            "predictedScorer": "Calvert-Lewin",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 2,
+            "predictedScore": "1-3",
+            "predictedScorer": "Haaland",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 3,
+            "predictedScore": "1-1",
+            "predictedScorer": "Pino",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 4,
+            "predictedScore": "0-2",
+            "predictedScorer": "Havertz",
+            "sheetPoints": 2
+          },
+          {
+            "matchIndex": 5,
+            "predictedScore": "2-1",
+            "predictedScorer": "Fernandes",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 6,
+            "predictedScore": "2-1",
+            "predictedScorer": "Barnes",
+            "sheetPoints": 1
+          },
+          {
+            "matchIndex": 7,
+            "predictedScore": "0-1",
+            "predictedScorer": "Thiago",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 8,
+            "predictedScore": "2-2",
+            "predictedScorer": "Jackson",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 9,
+            "predictedScore": "1-3",
+            "predictedScorer": "Palmer",
+            "sheetPoints": 2
+          }
+        ],
+        "Martin Shipp": [
+          {
+            "matchIndex": 0,
+            "predictedScore": "0-2",
+            "predictedScorer": "kostoulas",
+            "sheetPoints": 1
+          },
+          {
+            "matchIndex": 1,
+            "predictedScore": "1-1",
+            "predictedScorer": "Calvert-Lewin",
+            "sheetPoints": 1
+          },
+          {
+            "matchIndex": 2,
+            "predictedScore": "0-2",
+            "predictedScorer": "Haaland",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 3,
+            "predictedScore": "1-1",
+            "predictedScorer": "evanilson",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 4,
+            "predictedScore": "0-2",
+            "predictedScorer": "havertz",
+            "sheetPoints": 2
+          },
+          {
+            "matchIndex": 5,
+            "predictedScore": "2-0",
+            "predictedScorer": "rashford",
+            "sheetPoints": 6
+          },
+          {
+            "matchIndex": 6,
+            "predictedScore": "2-0",
+            "predictedScorer": "Barnes",
+            "sheetPoints": 1
+          },
+          {
+            "matchIndex": 7,
+            "predictedScore": "1-2",
+            "predictedScorer": "Thiago",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 8,
+            "predictedScore": "2-1",
+            "predictedScorer": "Jackson",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 9,
+            "predictedScore": "0-2",
+            "predictedScorer": "Joao Pedro",
+            "sheetPoints": 3
+          }
+        ],
+        "Matthew Thomson": [
+          {
+            "matchIndex": 0,
+            "predictedScore": "1-2",
+            "predictedScorer": "Mitoma",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 1,
+            "predictedScore": "0-0",
+            "predictedScorer": "NGS",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 2,
+            "predictedScore": "1-2",
+            "predictedScorer": "Haaland",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 3,
+            "predictedScore": "0-1",
+            "predictedScorer": "Evanilson",
+            "sheetPoints": 2
+          },
+          {
+            "matchIndex": 4,
+            "predictedScore": "0-2",
+            "predictedScorer": "Solice",
+            "sheetPoints": 2
+          },
+          {
+            "matchIndex": 5,
+            "predictedScore": "2-0",
+            "predictedScorer": "Fernandes",
+            "sheetPoints": 6
+          },
+          {
+            "matchIndex": 6,
+            "predictedScore": "3-1",
+            "predictedScorer": "Wissa",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 7,
+            "predictedScore": "0-2",
+            "predictedScorer": "Thiago",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 8,
+            "predictedScore": "3-1",
+            "predictedScorer": "Jackson",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 9,
+            "predictedScore": "0-3",
+            "predictedScorer": "Pedro",
+            "sheetPoints": 3
+          }
+        ],
+        "Matthew Walker": [
+          {
+            "matchIndex": 0,
+            "predictedScore": "2-2",
+            "predictedScorer": "Maddison",
+            "sheetPoints": 2
+          },
+          {
+            "matchIndex": 1,
+            "predictedScore": "1-1",
+            "predictedScorer": "Calvert-Lewin",
+            "sheetPoints": 1
+          },
+          {
+            "matchIndex": 2,
+            "predictedScore": "0-3",
+            "predictedScorer": "Haaland",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 3,
+            "predictedScore": "1-1",
+            "predictedScorer": "Evanilson",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 4,
+            "predictedScore": "0-2",
+            "predictedScorer": "Havertz",
+            "sheetPoints": 2
+          },
+          {
+            "matchIndex": 5,
+            "predictedScore": "2-1",
+            "predictedScorer": "Fernandes",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 6,
+            "predictedScore": "2-1",
+            "predictedScorer": "Barnes",
+            "sheetPoints": 1
+          },
+          {
+            "matchIndex": 7,
+            "predictedScore": "1-3",
+            "predictedScorer": "Thiago",
+            "sheetPoints": 6
+          },
+          {
+            "matchIndex": 8,
+            "predictedScore": "2-2",
+            "predictedScorer": "Jackson",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 9,
+            "predictedScore": "1-3",
+            "predictedScorer": "Pedro",
+            "sheetPoints": 3
+          }
+        ],
+        "Michael Power": [
+          {
+            "matchIndex": 0,
+            "predictedScore": "1-1",
+            "predictedScorer": "Gross",
+            "sheetPoints": 5
+          },
+          {
+            "matchIndex": 1,
+            "predictedScore": "0-1",
+            "predictedScorer": "Calvert-Lewin",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 2,
+            "predictedScore": "0-2",
+            "predictedScorer": "Haaland",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 3,
+            "predictedScore": "1-2",
+            "predictedScorer": "Evanilson",
+            "sheetPoints": 2
+          },
+          {
+            "matchIndex": 4,
+            "predictedScore": "0-2",
+            "predictedScorer": "Havertz",
+            "sheetPoints": 2
+          },
+          {
+            "matchIndex": 5,
+            "predictedScore": "2-0",
+            "predictedScorer": "Fernandes",
+            "sheetPoints": 6
+          },
+          {
+            "matchIndex": 6,
+            "predictedScore": "2-1",
+            "predictedScorer": "Barnes",
+            "sheetPoints": 1
+          },
+          {
+            "matchIndex": 7,
+            "predictedScore": "1-2",
+            "predictedScorer": "Thiago",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 8,
+            "predictedScore": "1-1",
+            "predictedScorer": "Isak",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 9,
+            "predictedScore": "0-2",
+            "predictedScorer": "Pedro",
+            "sheetPoints": 3
+          }
+        ],
+        "Sam Farrell": [
+          {
+            "matchIndex": 0,
+            "predictedScore": "1-2",
+            "predictedScorer": "Hinshelwood",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 1,
+            "predictedScore": "1-1",
+            "predictedScorer": "Calvert-Lewin",
+            "sheetPoints": 1
+          },
+          {
+            "matchIndex": 2,
+            "predictedScore": "0-3",
+            "predictedScorer": "Haaland",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 3,
+            "predictedScore": "2-1",
+            "predictedScorer": "Pino",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 4,
+            "predictedScore": "0-2",
+            "predictedScorer": "Havertz",
+            "sheetPoints": 2
+          },
+          {
+            "matchIndex": 5,
+            "predictedScore": "2-1",
+            "predictedScorer": "Rashford",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 6,
+            "predictedScore": "1-1",
+            "predictedScorer": "Barnes",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 7,
+            "predictedScore": "0-2",
+            "predictedScorer": "Thiago",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 8,
+            "predictedScore": "3-2",
+            "predictedScorer": "Jackson",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 9,
+            "predictedScore": "0-2",
+            "predictedScorer": "Palmer",
+            "sheetPoints": 2
+          }
+        ],
+        "Steve Owen": [
+          {
+            "matchIndex": 0,
+            "predictedScore": "1-1",
+            "predictedScorer": "Solanke",
+            "sheetPoints": 5
+          },
+          {
+            "matchIndex": 1,
+            "predictedScore": "1-2",
+            "predictedScorer": "Calvert-Lewin",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 2,
+            "predictedScore": "1-3",
+            "predictedScorer": "Haaland",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 3,
+            "predictedScore": "0-2",
+            "predictedScorer": "Evanilson",
+            "sheetPoints": 5
+          },
+          {
+            "matchIndex": 4,
+            "predictedScore": "0-2",
+            "predictedScorer": "Eze",
+            "sheetPoints": 2
+          },
+          {
+            "matchIndex": 5,
+            "predictedScore": "2-1",
+            "predictedScorer": "Fernandes",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 6,
+            "predictedScore": "2-0",
+            "predictedScorer": "Barnes",
+            "sheetPoints": 1
+          },
+          {
+            "matchIndex": 7,
+            "predictedScore": "1-1",
+            "predictedScorer": "Thomas-Asante",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 8,
+            "predictedScore": "1-2",
+            "predictedScorer": "Ngumoha",
+            "sheetPoints": 2
+          },
+          {
+            "matchIndex": 9,
+            "predictedScore": "2-2",
+            "predictedScorer": "Palmer",
+            "sheetPoints": 0
+          }
+        ],
+        "Tim Nelson": [
+          {
+            "matchIndex": 0,
+            "predictedScore": "2-1",
+            "predictedScorer": "Maddison",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 1,
+            "predictedScore": "1-1",
+            "predictedScorer": "Calvert-Lewin",
+            "sheetPoints": 1
+          },
+          {
+            "matchIndex": 2,
+            "predictedScore": "1-1",
+            "predictedScorer": "Haaland",
+            "sheetPoints": 2
+          },
+          {
+            "matchIndex": 3,
+            "predictedScore": "1-1",
+            "predictedScorer": "Evanilson",
+            "sheetPoints": 0
+          },
+          {
+            "matchIndex": 4,
+            "predictedScore": "0-2",
+            "predictedScorer": "Havertz",
+            "sheetPoints": 2
+          },
+          {
+            "matchIndex": 5,
+            "predictedScore": "2-0",
+            "predictedScorer": "Fernandes",
+            "sheetPoints": 6
+          },
+          {
+            "matchIndex": 6,
+            "predictedScore": "1-1",
+            "predictedScorer": "Delap",
+            "sheetPoints": 3
+          },
+          {
+            "matchIndex": 7,
+            "predictedScore": "2-2",
+            "predictedScorer": "Thiago",
+            "sheetPoints": 1
+          },
+          {
+            "matchIndex": 8,
+            "predictedScore": "1-2",
+            "predictedScorer": "Isak",
+            "sheetPoints": 2
+          },
+          {
+            "matchIndex": 9,
+            "predictedScore": "0-3",
+            "predictedScorer": "Pedro",
+            "sheetPoints": 3
+          }
+        ]
+      }
+    },
+    {
+      "weekNumber": 19,
+      "deadlineAt": "2027-01-01T20:00:00.000Z",
+      "fixtures": [
+        {
+          "matchIndex": 0,
+          "homeTeam": "Leeds",
+          "awayTeam": "Everton",
+          "kickoffAt": "2027-01-01T20:00:00.000Z",
+          "actualScore": "",
+          "actualScorers": [],
+          "ownGoals": []
+        },
+        {
+          "matchIndex": 1,
+          "homeTeam": "Brighton",
+          "awayTeam": "Man Utd",
+          "kickoffAt": "2027-01-02T12:30:00.000Z",
+          "actualScore": "",
+          "actualScorers": [],
+          "ownGoals": []
+        },
+        {
+          "matchIndex": 2,
+          "homeTeam": "Arsenal",
+          "awayTeam": "Ipswich",
+          "kickoffAt": "2027-01-02T15:00:00.000Z",
+          "actualScore": "",
+          "actualScorers": [],
+          "ownGoals": []
+        },
+        {
+          "matchIndex": 3,
+          "homeTeam": "Brentford",
+          "awayTeam": "Crystal Palace",
+          "kickoffAt": "2027-01-02T15:00:00.000Z",
+          "actualScore": "",
+          "actualScorers": [],
+          "ownGoals": []
+        },
+        {
+          "matchIndex": 4,
+          "homeTeam": "Liverpool",
+          "awayTeam": "Coventry",
+          "kickoffAt": "2027-01-02T15:00:00.000Z",
+          "actualScore": "",
+          "actualScorers": [],
+          "ownGoals": []
+        },
+        {
+          "matchIndex": 5,
+          "homeTeam": "N Forest",
+          "awayTeam": "Fulham",
+          "kickoffAt": "2027-01-02T15:00:00.000Z",
+          "actualScore": "",
+          "actualScorers": [],
+          "ownGoals": []
+        },
+        {
+          "matchIndex": 6,
+          "homeTeam": "Sunderland",
+          "awayTeam": "Hull",
+          "kickoffAt": "2027-01-02T15:00:00.000Z",
+          "actualScore": "",
+          "actualScorers": [],
+          "ownGoals": []
+        },
+        {
+          "matchIndex": 7,
+          "homeTeam": "Bournemouth",
+          "awayTeam": "Aston Villa",
+          "kickoffAt": "2027-01-02T17:30:00.000Z",
+          "actualScore": "",
+          "actualScorers": [],
+          "ownGoals": []
+        },
+        {
+          "matchIndex": 8,
+          "homeTeam": "Chelsea",
+          "awayTeam": "Newcastle",
+          "kickoffAt": "2027-01-03T14:00:00.000Z",
+          "actualScore": "",
+          "actualScorers": [],
+          "ownGoals": []
+        },
+        {
+          "matchIndex": 9,
+          "homeTeam": "Man City",
+          "awayTeam": "Tottenham",
+          "kickoffAt": "2027-01-03T16:30:00.000Z",
+          "actualScore": "",
+          "actualScorers": [],
+          "ownGoals": []
+        }
+      ],
+      "predictions": {
+        "Alex Jennings": [
+          {
+            "matchIndex": 0,
+            "predictedScore": "2-1",
+            "predictedScorer": "Calvert-Lewin",
             "sheetPoints": null
           },
           {
             "matchIndex": 1,
-            "predictedScore": "",
-            "predictedScorer": "",
+            "predictedScore": "2-1",
+            "predictedScorer": "Kostoulas",
             "sheetPoints": null
           },
           {
             "matchIndex": 2,
-            "predictedScore": "",
-            "predictedScorer": "",
+            "predictedScore": "3-0",
+            "predictedScorer": "Havertz",
             "sheetPoints": null
           },
           {
             "matchIndex": 3,
-            "predictedScore": "",
-            "predictedScorer": "",
+            "predictedScore": "2-1",
+            "predictedScorer": "Thiago",
             "sheetPoints": null
           },
           {
             "matchIndex": 4,
-            "predictedScore": "",
-            "predictedScorer": "",
+            "predictedScore": "3-0",
+            "predictedScorer": "Isak",
             "sheetPoints": null
           },
           {
             "matchIndex": 5,
-            "predictedScore": "",
-            "predictedScorer": "",
+            "predictedScore": "2-1",
+            "predictedScorer": "Gibbs-White",
             "sheetPoints": null
           },
           {
             "matchIndex": 6,
-            "predictedScore": "",
-            "predictedScorer": "",
+            "predictedScore": "1-1",
+            "predictedScorer": "McBurnie",
             "sheetPoints": null
           },
           {
             "matchIndex": 7,
-            "predictedScore": "",
-            "predictedScorer": "",
+            "predictedScore": "1-1",
+            "predictedScorer": "Evanilson",
             "sheetPoints": null
           },
           {
             "matchIndex": 8,
-            "predictedScore": "",
-            "predictedScorer": "",
+            "predictedScore": "2-1",
+            "predictedScorer": "Palmer",
             "sheetPoints": null
           },
           {
             "matchIndex": 9,
-            "predictedScore": "",
-            "predictedScorer": "",
+            "predictedScore": "3-1",
+            "predictedScorer": "Haaland",
             "sheetPoints": null
           }
         ],
@@ -11791,62 +14401,62 @@
         "Michael Power": [
           {
             "matchIndex": 0,
-            "predictedScore": "",
-            "predictedScorer": "",
+            "predictedScore": "2-0",
+            "predictedScorer": "Calvert-Lewin",
             "sheetPoints": null
           },
           {
             "matchIndex": 1,
-            "predictedScore": "",
-            "predictedScorer": "",
+            "predictedScore": "2-2",
+            "predictedScorer": "Kostoulas",
             "sheetPoints": null
           },
           {
             "matchIndex": 2,
-            "predictedScore": "",
-            "predictedScorer": "",
+            "predictedScore": "3-0",
+            "predictedScorer": "Havertz",
             "sheetPoints": null
           },
           {
             "matchIndex": 3,
-            "predictedScore": "",
-            "predictedScorer": "",
+            "predictedScore": "2-0",
+            "predictedScorer": "Thiago",
             "sheetPoints": null
           },
           {
             "matchIndex": 4,
-            "predictedScore": "",
-            "predictedScorer": "",
+            "predictedScore": "3-0",
+            "predictedScorer": "Wirtz",
             "sheetPoints": null
           },
           {
             "matchIndex": 5,
-            "predictedScore": "",
-            "predictedScorer": "",
+            "predictedScore": "2-1",
+            "predictedScorer": "Delap",
             "sheetPoints": null
           },
           {
             "matchIndex": 6,
-            "predictedScore": "",
-            "predictedScorer": "",
+            "predictedScore": "2-0",
+            "predictedScorer": "Isidor",
             "sheetPoints": null
           },
           {
             "matchIndex": 7,
-            "predictedScore": "",
-            "predictedScorer": "",
+            "predictedScore": "1-1",
+            "predictedScorer": "Jackson",
             "sheetPoints": null
           },
           {
             "matchIndex": 8,
-            "predictedScore": "",
-            "predictedScorer": "",
+            "predictedScore": "2-1",
+            "predictedScorer": "Pedro",
             "sheetPoints": null
           },
           {
             "matchIndex": 9,
-            "predictedScore": "",
-            "predictedScorer": "",
+            "predictedScore": "2-1",
+            "predictedScorer": "Haaland",
             "sheetPoints": null
           }
         ],
@@ -11977,62 +14587,62 @@
         "Tim Nelson": [
           {
             "matchIndex": 0,
-            "predictedScore": "",
-            "predictedScorer": "",
+            "predictedScore": "0-1",
+            "predictedScorer": "Dewsbury-Hall",
             "sheetPoints": null
           },
           {
             "matchIndex": 1,
-            "predictedScore": "",
-            "predictedScorer": "",
+            "predictedScore": "1-1",
+            "predictedScorer": "rashford",
             "sheetPoints": null
           },
           {
             "matchIndex": 2,
-            "predictedScore": "",
-            "predictedScorer": "",
+            "predictedScore": "4-0",
+            "predictedScorer": "havertz",
             "sheetPoints": null
           },
           {
             "matchIndex": 3,
-            "predictedScore": "",
-            "predictedScorer": "",
+            "predictedScore": "1-1",
+            "predictedScorer": "Thiago",
             "sheetPoints": null
           },
           {
             "matchIndex": 4,
-            "predictedScore": "",
-            "predictedScorer": "",
+            "predictedScore": "5-0",
+            "predictedScorer": "isak",
             "sheetPoints": null
           },
           {
             "matchIndex": 5,
-            "predictedScore": "",
-            "predictedScorer": "",
+            "predictedScore": "2-1",
+            "predictedScorer": "delap",
             "sheetPoints": null
           },
           {
             "matchIndex": 6,
-            "predictedScore": "",
-            "predictedScorer": "",
+            "predictedScore": "1-0",
+            "predictedScorer": "Isidor",
             "sheetPoints": null
           },
           {
             "matchIndex": 7,
-            "predictedScore": "",
-            "predictedScorer": "",
+            "predictedScore": "2-2",
+            "predictedScorer": "Jackson",
             "sheetPoints": null
           },
           {
             "matchIndex": 8,
-            "predictedScore": "",
-            "predictedScorer": "",
+            "predictedScore": "3-1",
+            "predictedScorer": "pedro",
             "sheetPoints": null
           },
           {
             "matchIndex": 9,
-            "predictedScore": "",
-            "predictedScorer": "",
+            "predictedScore": "2-0",
+            "predictedScorer": "haaland",
             "sheetPoints": null
           }
         ]

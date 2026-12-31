@@ -1,14 +1,28 @@
+import crypto from "node:crypto";
 import { NextResponse } from "next/server";
 import { getDb, isGameweekLocked } from "@/lib/db";
-import { syncGameweekScores } from "@/lib/api-football";
+import { syncFinishedScoresWithGemini } from "@/lib/gemini-football";
+
+function isAuthorizedCron(authHeader: string | null, expectedSecret: string): boolean {
+  if (!authHeader) return false;
+  const expected = `Bearer ${expectedSecret}`;
+  const a = Buffer.from(authHeader);
+  const b = Buffer.from(expected);
+  if (a.length !== b.length) return false;
+  return crypto.timingSafeEqual(a, b);
+}
 
 export async function GET(request: Request) {
-  const cronSecret = process.env.CRON_SECRET;
-  if (cronSecret) {
-    const authHeader = request.headers.get("authorization");
-    if (authHeader !== `Bearer ${cronSecret}`) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+  const cronSecret = process.env.CRON_SECRET?.trim();
+  if (!cronSecret) {
+    return NextResponse.json(
+      { error: "CRON_SECRET is not configured on the server." },
+      { status: 503 }
+    );
+  }
+
+  if (!isAuthorizedCron(request.headers.get("authorization"), cronSecret)) {
+    return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
 
   try {
@@ -18,7 +32,12 @@ export async function GET(request: Request) {
       deadline_at: string | Date | null;
       is_locked: boolean;
       is_completed: boolean;
-    }>(`SELECT week_number, deadline_at, is_locked, is_completed FROM gameweeks WHERE is_completed = FALSE ORDER BY week_number ASC`);
+    }>(
+      `SELECT week_number, deadline_at, is_locked, is_completed
+       FROM gameweeks
+       WHERE is_completed = FALSE
+       ORDER BY week_number ASC`
+    );
 
     const activeLockedWeeks = res.rows.filter((gw) => isGameweekLocked(gw));
     if (activeLockedWeeks.length === 0) {
@@ -27,7 +46,7 @@ export async function GET(request: Request) {
 
     const results = [];
     for (const gw of activeLockedWeeks) {
-      const syncRes = await syncGameweekScores(gw.week_number);
+      const syncRes = await syncFinishedScoresWithGemini(gw.week_number);
       results.push({ weekNumber: gw.week_number, ...syncRes });
     }
 
