@@ -3,7 +3,7 @@
 .github
 .next
 node_modules
-data
+/data
 .env*
 npm-debug.log*
 README.md
