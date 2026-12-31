@@ -119,3 +119,6 @@ npm run dev
 ```
 
 When `DATABASE_URL` is unset locally, the app automatically runs an embedded local PostgreSQL database in `./data/ladsbet-pg` and writes the initially generated 6-digit PINs to `./data/initial-pins.txt` (gitignored).
+
+
+The GitHub check runs the same lifecycle against a disposable PostgreSQL 16 service. Use /api/health for liveness and /api/ready for database readiness. The latter can trigger initialisation. Allow time for the first import and check for 503 responses before routing traffic.

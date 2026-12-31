@@ -13,6 +13,7 @@ export interface DbClient {
 }
 
 interface Database extends DbClient {
+  close(): Promise<void>;
   transaction<T>(work: (db: DbClient) => Promise<T>): Promise<T>;
 }
 
@@ -37,8 +38,10 @@ async function createRawClient(): Promise<Database> {
     const pool = new Pool({
       connectionString: url.toString(),
       max: 5,
+      connectionTimeoutMillis: 8000,
     });
     return {
+      close: () => pool.end(),
       async transaction(work) {
         const client = await pool.connect();
         try {
@@ -74,6 +77,7 @@ async function createRawClient(): Promise<Database> {
   await pg.waitReady;
 
   return {
+    close: () => pg.close(),
     transaction: (work) => pg.transaction((tx) => work(tx as DbClient)),
     async query<T = Record<string, unknown>>(sql: string, params?: unknown[]) {
       const res = await pg.query<T>(sql, params);
@@ -372,10 +376,15 @@ export async function getDb(): Promise<Database> {
   if (!state.initPromise) {
     state.initPromise = (async () => {
       const client = await createRawClient();
-      await client.transaction(async (tx) => {
-        if (process.env.DATABASE_URL) await tx.query("SELECT pg_advisory_xact_lock(2627001)");
-        await initAndSeed(tx);
-      });
+      try {
+        await client.transaction(async (tx) => {
+          if (process.env.DATABASE_URL) await tx.query("SELECT pg_advisory_xact_lock(2627001)");
+          await initAndSeed(tx);
+        });
+      } catch (error) {
+        await client.close();
+        throw error;
+      }
       state.client = client;
       return client;
     })();

@@ -93,6 +93,10 @@ export function GameweekView({
 
       try {
         const res = await fetch(`/api/gameweeks/${wk}`, { cache: "no-store" });
+        if (res.status === 401) {
+          location.reload();
+          return;
+        }
         const data = await res.json();
         if (id !== requestId.current) return;
         if (!res.ok || data.gameweek?.weekNumber !== wk) {
@@ -247,6 +251,10 @@ export function GameweekView({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ picks }),
       });
+      if (res.status === 401) {
+        location.reload();
+        return;
+      }
       const data = await res.json();
       if (!res.ok) {
         setError(data.error || "Could not submit predictions.");

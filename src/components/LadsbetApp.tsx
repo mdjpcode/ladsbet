@@ -24,35 +24,44 @@ export function LadsbetApp() {
   const [activeTab, setActiveTab] = useState<ActiveTab>("predictions");
   const [selectedWeek, setSelectedWeek] = useState<number>(16);
 
-  const loadGlobalLeagueData = useCallback(async (pickDefaultWeek = false) => {
-    const [meRes, gwRes] = await Promise.all([
-      fetch("/api/auth/me", { cache: "no-store" }),
-      fetch("/api/gameweeks", { cache: "no-store" }),
-    ]);
+  const loadGlobalLeagueData = useCallback(
+    async (pickDefaultWeek = false) => {
+      const [meRes, gwRes] = await Promise.all([
+        fetch("/api/auth/me", { cache: "no-store" }),
+        fetch("/api/gameweeks", { cache: "no-store" }),
+      ]);
 
-    if (meRes.ok) {
-      const meData = await meRes.json();
-      setPlayers(meData.players || []);
-      setSession(meData.session || null);
-    }
-
-    if (!gwRes.ok && gwRes.status !== 401) setFailed(true);
-    if (gwRes.ok) {
-      const gwData = await gwRes.json();
-      const list = (gwData.gameweeks || []) as GameweekSummary[];
-      setGameweeks(list);
-      setTeams(gwData.teams || []);
-      setSquadsByTeam(gwData.squadsByTeam || {});
-      setSquadsLastRefreshedAt(gwData.squadsLastRefreshedAt || null);
-
-      if (pickDefaultWeek && list.length > 0) {
-        // Default to the earliest open gameweek (e.g. WK16), or latest gameweek if all locked
-        const firstOpen = list.find((g) => !g.isLocked);
-        const latest = list[list.length - 1];
-        setSelectedWeek(firstOpen ? firstOpen.weekNumber : latest.weekNumber);
+      if (!meRes.ok) throw new Error("Session unavailable");
+      if (meRes.ok) {
+        const meData = await meRes.json();
+        setPlayers(meData.players || []);
+        if (!meData.session) {
+          drafts.clear();
+          setGameweeks([]);
+          setActiveTab("predictions");
+        }
+        setSession(meData.session || null);
       }
-    }
-  }, []);
+
+      if (!gwRes.ok && gwRes.status !== 401) setFailed(true);
+      if (gwRes.ok) {
+        const gwData = await gwRes.json();
+        const list = (gwData.gameweeks || []) as GameweekSummary[];
+        setGameweeks(list);
+        setTeams(gwData.teams || []);
+        setSquadsByTeam(gwData.squadsByTeam || {});
+        setSquadsLastRefreshedAt(gwData.squadsLastRefreshedAt || null);
+
+        if (pickDefaultWeek && list.length > 0) {
+          // Default to the earliest open gameweek (e.g. WK16), or latest gameweek if all locked
+          const firstOpen = list.find((g) => !g.isLocked);
+          const latest = list[list.length - 1];
+          setSelectedWeek(firstOpen ? firstOpen.weekNumber : latest.weekNumber);
+        }
+      }
+    },
+    [drafts],
+  );
 
   useEffect(() => {
     async function init() {
@@ -75,6 +84,7 @@ export function LadsbetApp() {
   }, [loadGlobalLeagueData]);
 
   async function handleLoggedIn(user: SessionUser) {
+    drafts.clear();
     setSession(user);
     try {
       await loadGlobalLeagueData(true);
@@ -84,7 +94,11 @@ export function LadsbetApp() {
   }
 
   async function handleLogout() {
-    await fetch("/api/auth/logout", { method: "POST" });
+    const result = await fetch("/api/auth/logout", { method: "POST" }).catch(() => null);
+    if (!result?.ok) {
+      window.alert("Sign out failed. Retry before leaving this device.");
+      return;
+    }
     drafts.clear();
     setGameweeks([]);
     setSession(null);

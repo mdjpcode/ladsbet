@@ -21,6 +21,10 @@ export function StandingsView({ session, onOpenWeek }: StandingsViewProps) {
       setError(null);
       try {
         const res = await fetch("/api/standings", { cache: "no-store" });
+        if (res.status === 401) {
+          location.reload();
+          return;
+        }
         const data = await res.json();
         if (!res.ok) {
           setError(data.error || "Failed to load standings.");

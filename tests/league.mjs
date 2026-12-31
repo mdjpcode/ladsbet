@@ -46,7 +46,7 @@ test("scoring matrix and imported names", () => {
 });
 test("standalone league lifecycle", { timeout: 120000 }, async (t) => {
   const dir = await mkdtemp(join(tmpdir(), "league-test-"));
-  t.after(() => rm(dir, { recursive: true, force: true }));
+
   await cp(".next/standalone", dir, { recursive: true, filter: (p) => !p.endsWith("standalone/data") });
   const port = 39572;
   const pin = "482795";
@@ -54,6 +54,9 @@ test("standalone league lifecycle", { timeout: 120000 }, async (t) => {
     cwd: dir,
     stdio: "inherit",
     env: {
+      ...(process.env.GITHUB_ACTIONS === "true" && process.env.LEAGUE_CI_POSTGRES === "1"
+        ? { DATABASE_URL: "postgresql://postgres:ephemeral-test@127.0.0.1:5432/league_test" }
+        : {}),
       PORT: String(port),
       HOSTNAME: "127.0.0.1",
       SESSION_SECRET: randomBytes(32).toString("hex"),
@@ -68,6 +71,7 @@ test("standalone league lifecycle", { timeout: 120000 }, async (t) => {
       proc.kill();
       await done;
     }
+    await rm(dir, { recursive: true, force: true });
   });
   const url = "http://127.0.0.1:" + port + "/api/";
   for (let i = 0; i < 100; i++) {
@@ -87,6 +91,7 @@ test("standalone league lifecycle", { timeout: 120000 }, async (t) => {
   }
   const { players } = await call("auth/me");
   assert.equal(players.length, 10);
+  await call("ready");
   const [first, second] = players;
   const login = (p, pin) => call("auth/login", "", { playerId: p.id, pin });
   const admin = await login(first, pin);
@@ -111,6 +116,7 @@ test("standalone league lifecycle", { timeout: 120000 }, async (t) => {
     deadlineAt: new Date(Date.now() + 3600000).toISOString(),
     fixtures: seed.weeks[15].fixtures,
   };
+  await call("gameweeks", admin, { ...round, deadlineAt: null }, 400);
   await call("gameweeks", admin, round);
   await call("gameweeks", admin, { ...round, fixtures: [...round.fixtures].reverse() }, 409);
   const week = await call(path, player);
