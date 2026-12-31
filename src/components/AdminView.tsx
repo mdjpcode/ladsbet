@@ -64,9 +64,7 @@ export function AdminView({
   const wkDetail = loaded?.gameweek.weekNumber === adminWeek ? loaded : null;
   const latest = useRef(0);
   const [deadlineInput, setDeadlineInput] = useState("");
-  const [fixtureEdits, setFixtureEdits] = useState<
-    Record<number, { score: string; scorers: string; status: string }>
-  >({});
+  const [fixtureEdits, setFixtureEdits] = useState<Record<number, { score: string; scorers: string }>>({});
 
   // New week state
   const nextAvailableWeek = Math.min(38, (gameweeks[gameweeks.length - 1]?.weekNumber || 16) + 1);
@@ -99,12 +97,11 @@ export function AdminView({
       if (seq !== latest.current) return;
       setWkDetail(data);
       setDeadlineInput(toDatetimeLocalValue(data.gameweek.deadlineAt));
-      const edits: Record<number, { score: string; scorers: string; status: string }> = {};
+      const edits: Record<number, { score: string; scorers: string }> = {};
       for (const fx of data.fixtures) {
         edits[fx.id] = {
           score: fx.actualScore || "",
           scorers: fx.actualScorers.join(", "),
-          status: fx.status || "NS",
         };
       }
       setFixtureEdits(edits);
@@ -131,10 +128,7 @@ export function AdminView({
       const fixturesPayload = wkDetail.fixtures
         .filter((f) => {
           const e = fixtureEdits[f.id];
-          return (
-            e &&
-            (e.score !== f.actualScore || e.scorers !== f.actualScorers.join(", ") || e.status !== f.status)
-          );
+          return e && (e.score !== f.actualScore || e.scorers !== f.actualScorers.join(", "));
         })
         .map((fx) => {
           const ed = fixtureEdits[fx.id];
@@ -145,7 +139,7 @@ export function AdminView({
               .split(",")
               .map((s) => s.trim())
               .filter(Boolean),
-            status: ed?.score.trim() ? (ed.status === "NS" ? "FT" : ed.status) : "NS",
+            status: ed?.score.trim() ? "FT" : "NS",
           };
         });
 
@@ -463,7 +457,7 @@ export function AdminView({
         <div>
           <h1 className="page-title">League Admin</h1>
           <p className="page-subtitle">
-            Manage fixtures, sync live scores, refresh club squads, and distribute 6-digit PINs
+            Manage fixtures, import final results, refresh club squads, and distribute 6-digit PINs
           </p>
         </div>
 
@@ -587,7 +581,7 @@ export function AdminView({
                   onClick={syncScoresFromApi}
                 >
                   <RefreshCw size={15} />
-                  Sync Scores (API-Football)
+                  Import final results
                 </button>
                 {wkDetail && (
                   <>
@@ -618,10 +612,10 @@ export function AdminView({
             <div className="surface">
               <div className="surface-header">
                 <div>
-                  <h2 className="surface-title">WK{adminWeek} Actual Scores &amp; Goalscorers</h2>
+                  <h2 className="surface-title">WK{adminWeek} Final Scores &amp; Goalscorers</h2>
                   <div className="surface-caption">
-                    Enter scores as <code>2-1</code> and comma-separated regular goalscorers (leave scorers
-                    blank for <code>0-0</code> so <code>NGS</code> awards +1 pt = 6 pts).
+                    Enter final scores as <code>2-1</code> and comma-separated regular goalscorers (leave
+                    scorers blank for <code>0-0</code> so <code>NGS</code> awards +1 pt = 6 pts).
                   </div>
                 </div>
                 <button
@@ -643,12 +637,11 @@ export function AdminView({
                       <th>Fixture</th>
                       <th style={{ width: 110 }}>Score</th>
                       <th>Goalscorers (comma-separated, no OG)</th>
-                      <th style={{ width: 105 }}>Status</th>
                     </tr>
                   </thead>
                   <tbody>
                     {wkDetail.fixtures.map((fx) => {
-                      const ed = fixtureEdits[fx.id] || { score: "", scorers: "", status: "NS" };
+                      const ed = fixtureEdits[fx.id] || { score: "", scorers: "" };
                       return (
                         <tr key={fx.id}>
                           <td style={{ fontWeight: 600 }}>
@@ -683,23 +676,6 @@ export function AdminView({
                                 }))
                               }
                             />
-                          </td>
-                          <td>
-                            <select
-                              className="select"
-                              aria-label={fx.homeTeam + " v " + fx.awayTeam + " status"}
-                              value={ed.status}
-                              onChange={(e) =>
-                                setFixtureEdits((prev) => ({
-                                  ...prev,
-                                  [fx.id]: { ...ed, status: e.target.value },
-                                }))
-                              }
-                            >
-                              <option value="NS">NS</option>
-                              <option value="LIVE">LIVE</option>
-                              <option value="FT">FT</option>
-                            </select>
                           </td>
                         </tr>
                       );

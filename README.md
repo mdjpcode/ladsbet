@@ -11,14 +11,14 @@ Web app for the **Ladsbet 26/27** Premier League prediction league, imported dir
   - `+3 pts` exact scoreline bonus (`5 pts` total)
   - `+1 pt` anytime goalscorer (own goals excluded)
   - **`0-0` + `NGS` (No Goal Scorer) = `6 pts`** when a match has no regular goalscorers
-- **Imported 26/27 History:** WK1–WK14 spreadsheet totals and WK15 live picks/results pre-loaded, with WK16 fixtures ready to go.
-- **Admin Console:** Sync live/final scores from API-Football, refresh all 20 Premier League squads for the scorer dropdowns (plus manual add/remove), create upcoming gameweeks, withdraw cards before lock, and issue replacement PINs.
+- **Imported 26/27 History:** WK1–WK14 spreadsheet totals and WK15 picks/results pre-loaded, with WK16 fixtures ready to go.
+- **Admin Console:** Import final results from API-Football, refresh all 20 Premier League squads for the scorer dropdowns (plus manual add/remove), create upcoming gameweeks, withdraw cards before lock, and issue replacement PINs.
 
 ---
 
 ## Free Hosting Setup on Google Cloud (GCP) — usage dependent
 
-Uses **GCP Cloud Run (Always Free)** for the web app + **Neon** or **Supabase (Free Tier)** for PostgreSQL + **GCP Cloud Scheduler (Always Free)** for 15-minute matchday score polling.
+Uses **GCP Cloud Run (Always Free)** for the web app + **Neon** or **Supabase (Free Tier)** for PostgreSQL + **GCP Cloud Scheduler (Always Free)** for scheduled full-time results.
 
 ### Step 1: Create a Free PostgreSQL Database (Neon or Supabase)
 1. Sign up free at [neon.tech](https://neon.tech) (choose an **EU** region like `eu-central-1` or `eu-west-2`) or [supabase.com](https://supabase.com).
@@ -77,7 +77,10 @@ Every deploy stores a container image (~150 MB). Set a cleanup policy once so ol
 2. Add a policy to **Keep most recent versions: `2`** (and delete older ones).
 3. Optional peace of mind: set a **£1 monthly budget alert** under **Billing -> Budgets & alerts**.
 
-### Step 4: Enable Free 15-Minute Matchday Score Polling (Cloud Scheduler)
+### Step 4: Schedule full-time results (optional)
+
+Use one scheduler only. The job checks the database every 15 minutes during the configured window. It checks fixtures once in the day before the deadline and looks for results from 105 minutes after scheduled kick-off. Missing kick-offs fall back to the deadline or a locked week. Only confirmed finished matches (FT, AET, PEN) count. The admin can also import final results on demand or enter them manually.
+
 GCP gives you **3 Always Free Cloud Scheduler jobs/month**. In Cloud Shell, replace `YOUR_CLOUD_RUN_URL` and `YOUR_CRON_SECRET`:
 
 ```bash

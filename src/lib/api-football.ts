@@ -54,7 +54,7 @@ async function apiFootballFetch<T>(endpoint: string): Promise<T> {
   const apiKey = process.env.API_FOOTBALL_KEY;
   if (!apiKey) {
     throw new Error(
-      "API_FOOTBALL_KEY is not configured. Add it to your environment variables (Vercel or .env.local) to enable live sync and squad refresh.",
+      "API_FOOTBALL_KEY is not configured. Add it to your environment variables (Vercel or .env.local) to enable result imports and squad refresh.",
     );
   }
   const res = await fetch(`${API_BASE}${endpoint}`, {
@@ -114,7 +114,7 @@ interface ApiSquadEntry {
   }>;
 }
 
-const LIVE_OR_FINISHED_STATUSES = new Set(["1H", "HT", "2H", "ET", "BT", "P", "LIVE", "FT", "AET", "PEN"]);
+const FINISHED = new Set(["FT", "AET", "PEN"]);
 
 export async function syncGameweekScores(weekNumber: number): Promise<{
   updatedCount: number;
@@ -171,22 +171,18 @@ export async function syncGameweekScores(weekNumber: number): Promise<{
     const statusShort = match.fixture.status.short || "NS";
     const kickoffAt = match.fixture.date || null;
 
-    if (
-      !LIVE_OR_FINISHED_STATUSES.has(statusShort) ||
-      match.goals.home === null ||
-      match.goals.away === null
-    ) {
-      // Update kickoff time & api_fixture_id even before kickoff
-      stage(
-        `UPDATE fixtures SET scorer_ids=NULL,actual_score='',actual_scorers='[]'::jsonb,api_fixture_id = $1, kickoff_at = COALESCE($2, kickoff_at), status = $3 WHERE id = $4`,
-        [match.fixture.id, kickoffAt, statusShort, fx.id],
-      );
+    // Keep scheduling metadata current without publishing provisional scores.
+    if (!FINISHED.has(statusShort) || match.goals.home == null || match.goals.away == null) {
+      if (!FINISHED.has(fx.status)) {
+        stage(
+          `UPDATE fixtures SET api_fixture_id=$1, kickoff_at=COALESCE($2,kickoff_at), status=$3 WHERE id=$4`,
+          [match.fixture.id, kickoffAt, FINISHED.has(statusShort) ? "NS" : statusShort, fx.id],
+        );
+      }
       continue;
     }
-
     const scoreStr = `${match.goals.home}-${match.goals.away}`;
-    if (fx.api_fixture_id && fx.status === "FT" && statusShort === "FT" && fx.actual_score === scoreStr)
-      continue;
+    if (fx.api_fixture_id && FINISHED.has(fx.status) && fx.actual_score === scoreStr) continue;
     const scorers: string[] = [];
     const ids: Array<number | null> = [];
 
