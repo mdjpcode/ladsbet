@@ -174,7 +174,11 @@ export async function getGameweekDetail(weekNumber: number, viewer: { playerId: 
       actual_score: string;
       actual_scorers: string[] | string;
       scorer_ids: number[] | null;
-    }>(`SELECT * FROM fixtures WHERE week_number = $1 ORDER BY match_index ASC`, [weekNumber]),
+    }>(`SELECT id, match_index, home_team, away_team, kickoff_at, status,
+       CASE WHEN status IN ('FT','AET','PEN') THEN actual_score ELSE '' END AS actual_score,
+       CASE WHEN status IN ('FT','AET','PEN') THEN actual_scorers ELSE '[]'::jsonb END AS actual_scorers,
+       CASE WHEN status IN ('FT','AET','PEN') THEN scorer_ids END AS scorer_ids
+       FROM fixtures WHERE week_number = $1 ORDER BY match_index ASC`, [weekNumber]),
     db.query<{ player_id: number; submitted_at: string | Date }>(
       `SELECT player_id, submitted_at FROM week_submissions WHERE week_number = $1`,
       [weekNumber],
@@ -349,7 +353,7 @@ export async function getOverallStandings(): Promise<{
       actual_score: string;
       actual_scorers: string[] | string;
       scorer_ids: number[] | null;
-    }>(`SELECT id, week_number, actual_score, actual_scorers,scorer_ids FROM fixtures`),
+    }>(`SELECT id, week_number, actual_score, actual_scorers,scorer_ids FROM fixtures WHERE status IN ('FT','AET','PEN') OR week_number <= 14`),
     db.query<{
       fixture_id: number;
       player_id: number;

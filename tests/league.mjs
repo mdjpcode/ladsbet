@@ -50,21 +50,26 @@ test("standalone league lifecycle", { timeout: 120000 }, async (t) => {
   await cp(".next/standalone", dir, { recursive: true, filter: (p) => !p.endsWith("standalone/data") });
   const port = 39572;
   const pin = "482795";
-  const proc = spawn(process.execPath, ["server.js"], {
-    cwd: dir,
-    stdio: "inherit",
-    env: {
-      ...(process.env.GITHUB_ACTIONS === "true" && process.env.LEAGUE_CI_POSTGRES === "1"
-        ? { DATABASE_URL: "postgresql://postgres:ephemeral-test@127.0.0.1:5432/league_test" }
-        : {}),
-      PORT: String(port),
-      HOSTNAME: "127.0.0.1",
-      SESSION_SECRET: randomBytes(32).toString("hex"),
-      ADMIN_PIN: pin,
-      NODE_ENV: "production",
-      NEXT_TELEMETRY_DISABLED: "1",
+  const proc = spawn(
+    process.execPath,
+    ["--import", join(process.cwd(), "tests/football-stub.mjs"), "server.js"],
+    {
+      cwd: dir,
+      stdio: "inherit",
+      env: {
+        ...(process.env.GITHUB_ACTIONS === "true" && process.env.LEAGUE_CI_POSTGRES === "1"
+          ? { DATABASE_URL: "postgresql://postgres:ephemeral-test@127.0.0.1:5432/league_test" }
+          : {}),
+        PORT: String(port),
+        HOSTNAME: "127.0.0.1",
+        SESSION_SECRET: randomBytes(32).toString("hex"),
+        ADMIN_PIN: pin,
+        API_FOOTBALL_KEY: "test-only",
+        NODE_ENV: "production",
+        NEXT_TELEMETRY_DISABLED: "1",
+      },
     },
-  });
+  );
   t.after(async () => {
     if (proc.exitCode === null) {
       const done = once(proc, "exit");
@@ -145,11 +150,18 @@ test("standalone league lifecycle", { timeout: 120000 }, async (t) => {
   await patch({ revision: 0, isLocked: true });
   await submit(admin, picks, 403);
   const fx = week.fixtures.map((f) => ({ id: f.id, status: "FT", actualScore: "0-0", actualScorers: [] }));
+  await patch({ revision: 1, fixtures: [{ ...fx[0], status: "LIVE" }] }, 400);
   await patch({ revision: 1, fixtures: [fx[0], { ...fx[1], actualScore: "bad" }] }, 400);
   assert.equal((await call(path, player)).fixtures[0].actualScore, "");
   await patch({ revision: 1, fixtures: fx, isCompleted: true });
   await patch({ revision: 1, fixtures: fx }, 409);
   assert.equal((await call(path, admin)).standings[0].points, 60);
+  const sync = () => call("admin/sync", admin, { weekNumber: 16 });
+  assert.equal((await sync()).updatedCount, 0);
+  assert.equal((await call("gameweeks/16", player)).fixtures[0].actualScore, "");
+  assert.equal((await sync()).updatedCount, 10);
+  assert.equal((await sync()).updatedCount, 0);
+  assert.equal((await call("gameweeks/16", player)).fixtures[0].actualScore, "0-0");
   await reset();
   await call("standings", player, undefined, 401);
 });

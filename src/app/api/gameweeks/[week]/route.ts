@@ -69,7 +69,7 @@ export async function PATCH(request: Request, context: { params: Promise<{ week:
           !Array.isArray(e.actualScorers) ||
           e.actualScorers.some((n) => typeof n !== "string" || !n.trim()) ||
           (e.actualScore
-            ? !["FT", "LIVE", "1H", "HT", "2H", "AET", "PEN"].includes(e.status || "")
+            ? !["FT", "AET", "PEN"].includes(e.status || "")
             : e.status !== "NS" || e.actualScorers.length) ||
           (e.actualScore === "0-0" && e.actualScorers.length),
       )

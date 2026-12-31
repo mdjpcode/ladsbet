@@ -14,22 +14,27 @@ export async function GET(request: Request) {
 
   try {
     const db = await getDb();
-    const res = await db.query<{
-      week_number: number;
-      deadline_at: string | Date | null;
-      is_locked: boolean;
-      is_completed: boolean;
-    }>(
-      `SELECT week_number, deadline_at, is_locked, is_completed FROM gameweeks WHERE is_completed = FALSE AND week_number>14 AND (is_locked OR deadline_at <= NOW()+interval '24 hours') ORDER BY week_number ASC`,
+    // Check the schedule once before the deadline. Then wait until a result is plausible.
+    const { rows: dueWeeks } = await db.query<{ week_number: number }>(
+      `SELECT g.week_number FROM gameweeks g
+       WHERE NOT g.is_completed AND g.week_number > 14
+       AND (
+         (g.deadline_at BETWEEN NOW() AND NOW() + interval '24 hours'
+          AND (g.last_synced_at IS NULL OR g.last_synced_at < g.deadline_at - interval '24 hours'))
+         OR EXISTS (
+           SELECT 1 FROM fixtures f WHERE f.week_number = g.week_number
+           AND NOT f.manual_result AND f.status NOT IN ('FT','AET','PEN')
+           AND COALESCE(f.kickoff_at, g.deadline_at, CASE WHEN g.is_locked THEN NOW() - interval '105 minutes' END)
+             <= NOW() - interval '105 minutes'
+         )
+       ) ORDER BY g.week_number`,
     );
-
-    const activeLockedWeeks = res.rows;
-    if (activeLockedWeeks.length === 0) {
+    if (dueWeeks.length === 0) {
       return NextResponse.json({ ok: true, message: "No active matchday gameweeks to sync." });
     }
 
     const results = [];
-    for (const gw of activeLockedWeeks) {
+    for (const gw of dueWeeks) {
       try {
         const syncRes = await syncGameweekScores(gw.week_number);
         results.push({ weekNumber: gw.week_number, updated: syncRes.updatedCount });
