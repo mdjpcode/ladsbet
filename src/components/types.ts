@@ -25,6 +25,7 @@ export interface SquadPlayerItem {
 }
 
 export interface GameweekSummary {
+  revision: number;
   weekNumber: number;
   season: number;
   deadlineAt: string | null;

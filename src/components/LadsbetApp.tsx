@@ -3,21 +3,17 @@
 import { useCallback, useEffect, useState } from "react";
 import { BookOpen, CalendarCheck, LogOut, Shield, Trophy } from "lucide-react";
 import { LoginView } from "@/components/LoginView";
-import { GameweekView } from "@/components/GameweekView";
+import { GameweekView, type DraftPick } from "@/components/GameweekView";
 import { StandingsView } from "@/components/StandingsView";
 import { RulesView } from "@/components/RulesView";
 import { AdminView } from "@/components/AdminView";
-import type {
-  GameweekSummary,
-  PlayerItem,
-  SessionUser,
-  SquadPlayerItem,
-  TeamItem,
-} from "@/components/types";
+import type { GameweekSummary, PlayerItem, SessionUser, SquadPlayerItem, TeamItem } from "@/components/types";
 
 type ActiveTab = "predictions" | "standings" | "rules" | "admin";
 
 export function LadsbetApp() {
+  const [drafts] = useState(() => new Map<number, Record<number, DraftPick>>());
+  const [failed, setFailed] = useState(false);
   const [booting, setBooting] = useState(true);
   const [session, setSession] = useState<SessionUser | null>(null);
   const [players, setPlayers] = useState<PlayerItem[]>([]);
@@ -40,6 +36,7 @@ export function LadsbetApp() {
       setSession(meData.session || null);
     }
 
+    if (!gwRes.ok && gwRes.status !== 401) setFailed(true);
     if (gwRes.ok) {
       const gwData = await gwRes.json();
       const list = (gwData.gameweeks || []) as GameweekSummary[];
@@ -61,12 +58,15 @@ export function LadsbetApp() {
     async function init() {
       try {
         const res = await fetch("/api/auth/me", { cache: "no-store" });
+        if (!res.ok) throw new Error();
         const data = await res.json();
         setPlayers(data.players || []);
         if (data.session) {
           setSession(data.session);
           await loadGlobalLeagueData(true);
         }
+      } catch {
+        setFailed(true);
       } finally {
         setBooting(false);
       }
@@ -76,11 +76,17 @@ export function LadsbetApp() {
 
   async function handleLoggedIn(user: SessionUser) {
     setSession(user);
-    await loadGlobalLeagueData(true);
+    try {
+      await loadGlobalLeagueData(true);
+    } catch {
+      setFailed(true);
+    }
   }
 
   async function handleLogout() {
     await fetch("/api/auth/logout", { method: "POST" });
+    drafts.clear();
+    setGameweeks([]);
     setSession(null);
     setActiveTab("predictions");
   }
@@ -90,6 +96,12 @@ export function LadsbetApp() {
     setActiveTab("predictions");
   }
 
+  if (failed)
+    return (
+      <main role="alert">
+        League unavailable. <button onClick={() => location.reload()}>Retry</button>
+      </main>
+    );
   if (booting) {
     return (
       <div className="login-shell">
@@ -181,6 +193,8 @@ export function LadsbetApp() {
       <main className="main-container">
         {activeTab === "predictions" && gameweeks.length > 0 && (
           <GameweekView
+            key={session.playerId + "-" + selectedWeek}
+            drafts={drafts}
             session={session}
             gameweeks={gameweeks}
             selectedWeek={selectedWeek}
@@ -191,9 +205,7 @@ export function LadsbetApp() {
           />
         )}
 
-        {activeTab === "standings" && (
-          <StandingsView session={session} onOpenWeek={handleJumpToWeek} />
-        )}
+        {activeTab === "standings" && <StandingsView session={session} onOpenWeek={handleJumpToWeek} />}
 
         {activeTab === "rules" && <RulesView />}
 

@@ -4,10 +4,7 @@ import { getGameweekDetail } from "@/lib/league-data";
 import { requireAdmin, requireSession } from "@/lib/route-auth";
 import { parseScore } from "@/lib/scoring";
 
-export async function GET(
-  _request: Request,
-  context: { params: Promise<{ week: string }> }
-) {
+export async function GET(_request: Request, context: { params: Promise<{ week: string }> }) {
   const auth = await requireSession();
   if (auth.error) return auth.error;
 
@@ -29,10 +26,7 @@ export async function GET(
   }
 }
 
-export async function PATCH(
-  request: Request,
-  context: { params: Promise<{ week: string }> }
-) {
+export async function PATCH(request: Request, context: { params: Promise<{ week: string }> }) {
   const auth = await requireAdmin();
   if (auth.error) return auth.error;
 
@@ -44,6 +38,7 @@ export async function PATCH(
 
   try {
     const body = (await request.json()) as {
+      revision?: number;
       deadlineAt?: string | null;
       isLocked?: boolean;
       isCompleted?: boolean;
@@ -57,64 +52,82 @@ export async function PATCH(
       }>;
     };
 
-    const db = await getDb();
-
+    const edits = body.fixtures ?? [];
+    const deadline = body.deadlineAt;
+    const flag = (v: unknown) => v === undefined || typeof v === "boolean";
     if (
-      body.deadlineAt !== undefined ||
-      body.isLocked !== undefined ||
-      body.isCompleted !== undefined
-    ) {
+      !flag(body.isCompleted) ||
+      !flag(body.isLocked) ||
+      !Array.isArray(edits) ||
+      (deadline !== undefined && (!deadline || !Number.isFinite(Date.parse(deadline)))) ||
+      new Set(edits.map((e) => e?.id)).size !== edits.length ||
+      edits.some(
+        (e) =>
+          !e ||
+          typeof e.actualScore !== "string" ||
+          (e.actualScore && !parseScore(e.actualScore)) ||
+          !Array.isArray(e.actualScorers) ||
+          e.actualScorers.some((n) => typeof n !== "string" || !n.trim()) ||
+          (e.actualScore
+            ? !["FT", "LIVE", "1H", "HT", "2H", "AET", "PEN"].includes(e.status || "")
+            : e.status !== "NS" || e.actualScorers.length) ||
+          (e.actualScore === "0-0" && e.actualScorers.length),
+      )
+    )
+      return NextResponse.json({ error: "Check each result, status and deadline." }, { status: 400 });
+    const conflict = await (
+      await getDb()
+    ).transaction(async (db) => {
+      const gw = (
+        await db.query<{ closed: boolean; revision: number; deadline_at: Date; is_completed: boolean }>(
+          `SELECT *, is_locked OR is_completed OR deadline_at<=clock_timestamp() AS closed FROM gameweeks WHERE week_number=$1 FOR UPDATE`,
+          [weekNumber],
+        )
+      ).rows[0];
+      if (!gw || gw.revision !== body.revision) return "Week changed. Reload before saving.";
+      if (weekNumber <= 14) return "Imported weeks are read only.";
+      const fixtures = (
+        await db.query<{ id: number; status: string; kickoff_at: Date }>(
+          `SELECT * FROM fixtures WHERE week_number=$1`,
+          [weekNumber],
+        )
+      ).rows;
+      if (edits.some((e) => !fixtures.some((f) => f.id === e.id))) return "Unknown fixture";
+      if (
+        deadline &&
+        (gw.closed || fixtures.some((f) => f.kickoff_at && +new Date(f.kickoff_at) < Date.parse(deadline)))
+      )
+        return "Deadline cannot be changed after lock or set beyond first kickoff.";
+      if (body.isLocked === false && gw.closed) return "Revealed picks cannot be reopened.";
+      if (!gw.closed && edits.length) return "Lock the week before recording results.";
+      const final =
+        fixtures.length > 0 &&
+        fixtures.every((f) =>
+          ["FT", "AET", "PEN"].includes(edits.find((e) => e.id === f.id)?.status ?? f.status),
+        );
+      if (body.isCompleted && !final) return "Finish all fixtures first.";
+      for (const e of edits)
+        await db.query(
+          `UPDATE fixtures SET actual_score=$2,actual_scorers=$3::jsonb,status=$4,scorer_ids=NULL,manual_result=TRUE WHERE id=$1`,
+          [e.id, e.actualScore, JSON.stringify(e.actualScorers), e.status],
+        );
       await db.query(
-        `UPDATE gameweeks
-         SET deadline_at = CASE WHEN $2::boolean THEN $3::timestamptz ELSE deadline_at END,
-             is_locked = COALESCE($4, is_locked),
-             is_completed = COALESCE($5, is_completed)
-         WHERE week_number = $1`,
+        `UPDATE gameweeks SET deadline_at=COALESCE($2,deadline_at),is_locked=is_locked OR $3,
+        is_completed=$4,revision=revision+1 WHERE week_number=$1`,
         [
           weekNumber,
-          body.deadlineAt !== undefined,
-          body.deadlineAt || null,
-          body.isLocked ?? null,
-          body.isCompleted ?? null,
-        ]
+          deadline ?? null,
+          !!(gw.closed || body.isLocked || body.isCompleted),
+          final && (body.isCompleted ?? gw.is_completed),
+        ],
       );
-    }
-
-    if (Array.isArray(body.fixtures)) {
-      for (const fx of body.fixtures) {
-        const cleanScore = (fx.actualScore ?? "").trim();
-        if (cleanScore && !parseScore(cleanScore)) {
-          return NextResponse.json(
-            { error: `Invalid score format "${cleanScore}". Use format like 2-1.` },
-            { status: 400 }
-          );
-        }
-        const cleanScorers = Array.isArray(fx.actualScorers)
-          ? fx.actualScorers.map((s) => s.trim()).filter(Boolean)
-          : undefined;
-
-        const nextStatus = fx.status || (cleanScore ? "FT" : "NS");
-        await db.query(
-          `UPDATE fixtures
-           SET home_team = COALESCE($2, home_team),
-               away_team = COALESCE($3, away_team),
-               actual_score = COALESCE($4, actual_score),
-               actual_scorers = COALESCE($5::jsonb, actual_scorers),
-               status = $6
-           WHERE id = $1 AND week_number = $7`,
-          [
-            fx.id,
-            fx.homeTeam?.trim() || null,
-            fx.awayTeam?.trim() || null,
-            fx.actualScore !== undefined ? cleanScore : null,
-            cleanScorers !== undefined ? JSON.stringify(cleanScorers) : null,
-            nextStatus,
-            weekNumber,
-          ]
-        );
-      }
-    }
-
+      await db.query("INSERT INTO league_audit(actor,action,target) VALUES ($1,'week update',$2)", [
+        auth.user.playerId,
+        weekNumber,
+      ]);
+      return null;
+    });
+    if (conflict) return NextResponse.json({ error: conflict }, { status: 409 });
     const detail = await getGameweekDetail(weekNumber, auth.user);
     return NextResponse.json({ ok: true, detail });
   } catch (err) {

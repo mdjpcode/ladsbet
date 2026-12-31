@@ -2,7 +2,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import seedData from "@/data/seed-season-2627.json";
-import { encryptPin, generateSecurePin, hashPin } from "@/lib/auth";
+import { isStrongPin, generateSecurePin, hashPin } from "@/lib/auth";
 
 export interface QueryResult<T = Record<string, unknown>> {
   rows: T[];
@@ -12,9 +12,13 @@ export interface DbClient {
   query<T = Record<string, unknown>>(sql: string, params?: unknown[]): Promise<QueryResult<T>>;
 }
 
+interface Database extends DbClient {
+  transaction<T>(work: (db: DbClient) => Promise<T>): Promise<T>;
+}
+
 interface GlobalDbState {
-  client?: DbClient;
-  initPromise?: Promise<DbClient>;
+  client?: Database;
+  initPromise?: Promise<Database>;
   sessionSecret?: string;
 }
 
@@ -23,20 +27,32 @@ if (!globalForDb.__ladsbetDb) {
   globalForDb.__ladsbetDb = {};
 }
 
-async function createRawClient(): Promise<DbClient> {
+async function createRawClient(): Promise<Database> {
   const databaseUrl = process.env.DATABASE_URL;
   if (databaseUrl && (databaseUrl.startsWith("postgres://") || databaseUrl.startsWith("postgresql://"))) {
     const { Pool } = await import("pg");
-    const useSsl =
-      !databaseUrl.includes("localhost") &&
-      !databaseUrl.includes("127.0.0.1") &&
-      !databaseUrl.includes("sslmode=disable");
+    const url = new URL(databaseUrl);
+    const remote = !["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+    if (remote) url.searchParams.set("sslmode", "verify-full");
     const pool = new Pool({
-      connectionString: databaseUrl,
-      ssl: useSsl ? { rejectUnauthorized: false } : undefined,
+      connectionString: url.toString(),
       max: 5,
     });
     return {
+      async transaction(work) {
+        const client = await pool.connect();
+        try {
+          await client.query("BEGIN");
+          const result = await work(client as unknown as DbClient);
+          await client.query("COMMIT");
+          return result;
+        } catch (error) {
+          await client.query("ROLLBACK");
+          throw error;
+        } finally {
+          client.release();
+        }
+      },
       async query<T = Record<string, unknown>>(sql: string, params?: unknown[]) {
         const res = await pool.query(sql, params);
         return { rows: res.rows as T[] };
@@ -46,7 +62,7 @@ async function createRawClient(): Promise<DbClient> {
 
   if (process.env.K_SERVICE || process.env.VERCEL) {
     throw new Error(
-      "DATABASE_URL is not configured. Set your Neon or Supabase PostgreSQL connection string in Cloud Run environment variables."
+      "DATABASE_URL is not configured. Set your Neon or Supabase PostgreSQL connection string in Cloud Run environment variables.",
     );
   }
 
@@ -58,6 +74,7 @@ async function createRawClient(): Promise<DbClient> {
   await pg.waitReady;
 
   return {
+    transaction: (work) => pg.transaction((tx) => work(tx as DbClient)),
     async query<T = Record<string, unknown>>(sql: string, params?: unknown[]) {
       const res = await pg.query<T>(sql, params);
       return { rows: res.rows };
@@ -79,6 +96,13 @@ const SCHEMA_STATEMENTS = [
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
   )`,
   `ALTER TABLE players ADD COLUMN IF NOT EXISTS pin_encrypted TEXT`,
+  `ALTER TABLE players ADD COLUMN IF NOT EXISTS session_version INTEGER NOT NULL DEFAULT 1`,
+  `ALTER TABLE players ADD COLUMN IF NOT EXISTS attempts INTEGER NOT NULL DEFAULT 0`,
+  `ALTER TABLE players ADD COLUMN IF NOT EXISTS retry_at TIMESTAMPTZ`,
+  `CREATE TABLE IF NOT EXISTS league_audit (
+    actor INTEGER NOT NULL, action TEXT NOT NULL, target INTEGER NOT NULL,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  )`,
   `CREATE TABLE IF NOT EXISTS teams (
     id SERIAL PRIMARY KEY,
     name TEXT UNIQUE NOT NULL,
@@ -132,6 +156,11 @@ const SCHEMA_STATEMENTS = [
     submitted_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     PRIMARY KEY (week_number, player_id)
   )`,
+  `ALTER TABLE predictions ADD COLUMN IF NOT EXISTS scorer_api_id INTEGER`,
+  `ALTER TABLE fixtures ADD COLUMN IF NOT EXISTS scorer_ids JSONB`,
+  `ALTER TABLE fixtures ADD COLUMN IF NOT EXISTS manual_result BOOLEAN NOT NULL DEFAULT FALSE`,
+  `ALTER TABLE gameweeks ADD COLUMN IF NOT EXISTS revision INTEGER NOT NULL DEFAULT 0`,
+  `UPDATE gameweeks g SET is_locked = TRUE WHERE NOT is_locked AND (deadline_at <= NOW() OR is_completed OR EXISTS (SELECT 1 FROM fixtures WHERE week_number=g.week_number AND (kickoff_at<=NOW() OR actual_score<>'')))`,
 ];
 
 async function initAndSeed(client: DbClient): Promise<void> {
@@ -139,57 +168,68 @@ async function initAndSeed(client: DbClient): Promise<void> {
     await client.query(stmt);
   }
 
-  // Ensure a persistent session secret exists in app_settings
-  let secretRow = await client.query<{ value: string }>(
-    `SELECT value FROM app_settings WHERE key = 'session_secret'`
-  );
-  if (secretRow.rows.length === 0) {
-    const generated = process.env.SESSION_SECRET || crypto.randomBytes(32).toString("hex");
+  if ((process.env.SESSION_SECRET?.length ?? 0) >= 32) {
+    await client.query("DELETE FROM app_settings WHERE key='session_secret'");
+  } else {
     await client.query(
-      `INSERT INTO app_settings (key, value) VALUES ('session_secret', $1) ON CONFLICT (key) DO NOTHING`,
-      [generated]
-    );
-    secretRow = await client.query<{ value: string }>(
-      `SELECT value FROM app_settings WHERE key = 'session_secret'`
+      "INSERT INTO app_settings (key,value) VALUES ('session_secret',$1) ON CONFLICT DO NOTHING",
+      [crypto.randomBytes(32).toString("hex")],
     );
   }
-  const activeSecret = process.env.SESSION_SECRET || secretRow.rows[0]?.value || "ladsbet-fallback-secret-change-in-prod";
+  await client.query("UPDATE players SET pin_encrypted=NULL WHERE pin_encrypted IS NOT NULL");
 
   // Check if already seeded
   const seededCheck = await client.query<{ value: string }>(
-    `SELECT value FROM app_settings WHERE key = 'seeded_v1'`
+    `SELECT value FROM app_settings WHERE key = 'seeded_v1'`,
   );
   if (seededCheck.rows.length > 0) {
     return;
   }
 
   // 1. Seed players with cryptographically random, non-guessable 6-digit PINs
-  const adminPlayerName = process.env.ADMIN_PLAYER_NAME || "Michael Power";
+  const names: string[] = process.env.LEAGUE_PLAYERS_JSON
+    ? JSON.parse(process.env.LEAGUE_PLAYERS_JSON)
+    : seedData.players;
+  if (
+    !Array.isArray(names) ||
+    names.length !== seedData.players.length ||
+    new Set(names).size !== names.length ||
+    names.some((name) => typeof name !== "string" || !name.trim())
+  )
+    throw new Error("Invalid player list");
+  const adminPlayerName = process.env.ADMIN_PLAYER_NAME || names[0];
   const adminBootstrapPin = process.env.ADMIN_PIN;
+  if (
+    !names.includes(adminPlayerName) ||
+    (process.env.NODE_ENV === "production" && !adminBootstrapPin) ||
+    (adminBootstrapPin && !isStrongPin(adminBootstrapPin))
+  ) {
+    throw new Error("Configure a valid initial administrator and strong ADMIN_PIN");
+  }
   const generatedPins: Array<{ name: string; pin: string; isAdmin: boolean }> = [];
   const playerIdMap = new Map<string, number>();
 
-  for (const playerName of seedData.players) {
+  for (const [index, playerName] of names.entries()) {
     const isAdmin = playerName === adminPlayerName;
-    const pin = isAdmin && adminBootstrapPin && /^\d{6}$/.test(adminBootstrapPin)
-      ? adminBootstrapPin
-      : generateSecurePin();
+    const pin =
+      isAdmin && adminBootstrapPin && /^\d{6}$/.test(adminBootstrapPin)
+        ? adminBootstrapPin
+        : generateSecurePin();
     const pinHash = hashPin(pin);
-    const pinEncrypted = encryptPin(pin, activeSecret);
 
     const res = await client.query<{ id: number }>(
       `INSERT INTO players (name, pin_hash, pin_encrypted, is_admin)
        VALUES ($1, $2, $3, $4)
        ON CONFLICT (name) DO UPDATE SET is_admin = EXCLUDED.is_admin, pin_encrypted = COALESCE(players.pin_encrypted, EXCLUDED.pin_encrypted)
        RETURNING id`,
-      [playerName, pinHash, pinEncrypted, isAdmin]
+      [playerName, pinHash, null, isAdmin],
     );
-    playerIdMap.set(playerName, res.rows[0].id);
+    playerIdMap.set(seedData.players[index], res.rows[0].id);
     generatedPins.push({ name: playerName, pin, isAdmin });
   }
 
   // Save initial PINs locally in non-production (gitignored data/ folder) so the owner can distribute or test them
-  if (!process.env.VERCEL && !process.env.K_SERVICE) {
+  if (process.env.NODE_ENV !== "production" && !process.env.DATABASE_URL) {
     try {
       const pinsPath = path.join(process.cwd(), "data", "initial-pins.txt");
       fs.mkdirSync(path.dirname(pinsPath), { recursive: true });
@@ -197,12 +237,10 @@ async function initAndSeed(client: DbClient): Promise<void> {
         "# Ladsbet 26/27 — Initial Generated 6-Digit PINs (DO NOT COMMIT)",
         "# Regenerate any player's PIN anytime inside the Admin panel.",
         "",
-        ...generatedPins.map(
-          (p) => `${p.name.padEnd(18, " ")} : ${p.pin}${p.isAdmin ? "  (ADMIN)" : ""}`
-        ),
+        ...generatedPins.map((p) => `${p.name.padEnd(18, " ")} : ${p.pin}${p.isAdmin ? "  (ADMIN)" : ""}`),
         "",
       ];
-      fs.writeFileSync(pinsPath, lines.join("\n"), "utf8");
+      fs.writeFileSync(pinsPath, lines.join("\n"), { mode: 0o600 });
     } catch {
       // Ignore write errors in read-only environments
     }
@@ -215,13 +253,13 @@ async function initAndSeed(client: DbClient): Promise<void> {
        VALUES ($1, $2, $3, $4)
        ON CONFLICT (name) DO UPDATE SET short_name = EXCLUDED.short_name, color = EXCLUDED.color
        RETURNING id`,
-      [team.name, team.shortName, team.color, team.apiTeamId]
+      [team.name, team.shortName, team.color, team.apiTeamId],
     );
     const teamId = tRes.rows[0].id;
     for (const sp of team.initialSquad) {
       await client.query(
         `INSERT INTO squad_players (team_id, name) VALUES ($1, $2) ON CONFLICT (team_id, name) DO NOTHING`,
-        [teamId, sp]
+        [teamId, sp],
       );
     }
   }
@@ -242,7 +280,7 @@ async function initAndSeed(client: DbClient): Promise<void> {
       `INSERT INTO gameweeks (week_number, season, deadline_at, is_locked, is_completed)
        VALUES ($1, $2, $3, $4, $5)
        ON CONFLICT (week_number) DO NOTHING`,
-      [weekNumber, seedData.season, deadlineAt, isLocked, isCompleted]
+      [weekNumber, seedData.season, deadlineAt, isLocked, isCompleted],
     );
 
     const fixtureIdsByIndex = new Map<number, number>();
@@ -264,7 +302,7 @@ async function initAndSeed(client: DbClient): Promise<void> {
           status,
           fx.actualScore || "",
           JSON.stringify(fx.actualScorers || []),
-        ]
+        ],
       );
       fixtureIdsByIndex.set(fx.matchIndex, fxRes.rows[0].id);
     }
@@ -305,7 +343,7 @@ async function initAndSeed(client: DbClient): Promise<void> {
             p.predictedScorer || "",
             overridePoints,
             hasAnyPick || isWk15 || isHistorical ? new Date().toISOString() : null,
-          ]
+          ],
         );
       }
 
@@ -314,7 +352,7 @@ async function initAndSeed(client: DbClient): Promise<void> {
           `INSERT INTO week_submissions (week_number, player_id)
            VALUES ($1, $2)
            ON CONFLICT (week_number, player_id) DO NOTHING`,
-          [weekNumber, playerId]
+          [weekNumber, playerId],
         );
       }
     }
@@ -322,33 +360,47 @@ async function initAndSeed(client: DbClient): Promise<void> {
 
   await client.query(
     `INSERT INTO app_settings (key, value) VALUES ('seeded_v1', $1) ON CONFLICT (key) DO NOTHING`,
-    [new Date().toISOString()]
+    [new Date().toISOString()],
   );
 }
 
-export async function getDb(): Promise<DbClient> {
+export async function getDb(): Promise<Database> {
+  if (process.env.NODE_ENV === "production" && (process.env.SESSION_SECRET?.length ?? 0) < 32)
+    throw new Error("SESSION_SECRET must be configured");
   const state = globalForDb.__ladsbetDb!;
   if (state.client) return state.client;
   if (!state.initPromise) {
     state.initPromise = (async () => {
       const client = await createRawClient();
-      await initAndSeed(client);
+      await client.transaction(async (tx) => {
+        if (process.env.DATABASE_URL) await tx.query("SELECT pg_advisory_xact_lock(2627001)");
+        await initAndSeed(tx);
+      });
       state.client = client;
       return client;
     })();
   }
-  return state.initPromise;
+  const pending = state.initPromise;
+  try {
+    return await pending;
+  } catch (error) {
+    if (state.initPromise === pending) state.initPromise = undefined;
+    throw error;
+  }
 }
 
 export async function getSessionSecret(): Promise<string> {
-  if (process.env.SESSION_SECRET) return process.env.SESSION_SECRET;
+  if ((process.env.SESSION_SECRET?.length ?? 0) >= 32) return process.env.SESSION_SECRET!;
+  if (process.env.NODE_ENV === "production" && (process.env.SESSION_SECRET?.length ?? 0) < 32)
+    throw new Error("SESSION_SECRET must be configured");
   const state = globalForDb.__ladsbetDb!;
   if (state.sessionSecret) return state.sessionSecret;
   const db = await getDb();
   const res = await db.query<{ value: string }>(
-    `SELECT value FROM app_settings WHERE key = 'session_secret'`
+    `SELECT value FROM app_settings WHERE key = 'session_secret'`,
   );
-  const secret = res.rows[0]?.value || "ladsbet-fallback-secret-change-in-prod";
+  const secret = res.rows[0]?.value;
+  if (!secret) throw new Error("Missing session configuration");
   state.sessionSecret = secret;
   return secret;
 }
@@ -358,7 +410,7 @@ export function isGameweekLocked(gw: {
   is_completed: boolean;
   deadline_at: string | Date | null;
 }): boolean {
-  if (gw.is_locked || gw.is_completed) return true;
+  if (gw.is_locked || gw.is_completed || !gw.deadline_at) return true;
   if (gw.deadline_at) {
     const deadlineMs = new Date(gw.deadline_at).getTime();
     if (!Number.isNaN(deadlineMs) && Date.now() >= deadlineMs) {

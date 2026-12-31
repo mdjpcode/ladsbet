@@ -24,6 +24,7 @@ export interface FixtureView {
   status: string;
   actualScore: string;
   actualScorers: string[];
+  scorerIds: number[] | null;
 }
 
 export interface PredictionCell {
@@ -60,7 +61,7 @@ export interface OverallStandingRow {
 export async function getAllPlayers(): Promise<PlayerInfo[]> {
   const db = await getDb();
   const res = await db.query<{ id: number; name: string; is_admin: boolean }>(
-    `SELECT id, name, is_admin FROM players ORDER BY name ASC`
+    `SELECT id, name, is_admin FROM players ORDER BY name ASC`,
   );
   return res.rows.map((r) => ({ id: r.id, name: r.name, isAdmin: r.is_admin }));
 }
@@ -88,11 +89,11 @@ export async function getTeamsAndSquads(): Promise<{
     `SELECT sp.id, t.name AS team_name, sp.name, sp.position
      FROM squad_players sp
      JOIN teams t ON t.id = sp.team_id
-     ORDER BY t.name ASC, sp.name ASC`
+     ORDER BY t.name ASC, sp.name ASC`,
   );
 
   const metaRes = await db.query<{ value: string }>(
-    `SELECT value FROM app_settings WHERE key = 'squads_last_refreshed_at'`
+    `SELECT value FROM app_settings WHERE key = 'squads_last_refreshed_at'`,
   );
 
   const squadsByTeam: Record<string, Array<{ id: number; name: string; position: string | null }>> = {};
@@ -125,6 +126,7 @@ export async function getGameweekList() {
   const db = await getDb();
   const res = await db.query<{
     week_number: number;
+    revision: number;
     season: number;
     deadline_at: string | Date | null;
     is_locked: boolean;
@@ -135,6 +137,7 @@ export async function getGameweekList() {
   return res.rows.map((gw) => ({
     weekNumber: gw.week_number,
     season: gw.season,
+    revision: gw.revision,
     deadlineAt: gw.deadline_at ? new Date(gw.deadline_at).toISOString() : null,
     isLocked: isGameweekLocked(gw),
     manualLocked: gw.is_locked,
@@ -143,13 +146,11 @@ export async function getGameweekList() {
   }));
 }
 
-export async function getGameweekDetail(
-  weekNumber: number,
-  viewer: { playerId: number; isAdmin: boolean }
-) {
+export async function getGameweekDetail(weekNumber: number, viewer: { playerId: number; isAdmin: boolean }) {
   const db = await getDb();
   const gwRes = await db.query<{
     week_number: number;
+    revision: number;
     season: number;
     deadline_at: string | Date | null;
     is_locked: boolean;
@@ -172,10 +173,11 @@ export async function getGameweekDetail(
       status: string;
       actual_score: string;
       actual_scorers: string[] | string;
+      scorer_ids: number[] | null;
     }>(`SELECT * FROM fixtures WHERE week_number = $1 ORDER BY match_index ASC`, [weekNumber]),
     db.query<{ player_id: number; submitted_at: string | Date }>(
       `SELECT player_id, submitted_at FROM week_submissions WHERE week_number = $1`,
-      [weekNumber]
+      [weekNumber],
     ),
     db.query<{
       fixture_id: number;
@@ -183,12 +185,14 @@ export async function getGameweekDetail(
       predicted_score: string;
       predicted_scorer: string;
       override_points: number | null;
+      scorer_api_id: number | null;
     }>(
-      `SELECT p.fixture_id, p.player_id, p.predicted_score, p.predicted_scorer, p.override_points
+      `SELECT p.fixture_id, p.player_id, p.predicted_score, p.predicted_scorer, p.scorer_api_id,p.override_points
        FROM predictions p
        JOIN fixtures f ON f.id = p.fixture_id
-       WHERE f.week_number = $1`,
-      [weekNumber]
+       WHERE f.week_number = $1 AND (p.player_id=$2 OR ($3 AND EXISTS
+        (SELECT 1 FROM week_submissions s WHERE s.week_number=f.week_number AND s.player_id=p.player_id)))`,
+      [weekNumber, viewer.playerId, locked],
     ),
   ]);
 
@@ -200,6 +204,7 @@ export async function getGameweekDetail(
     kickoffAt: f.kickoff_at ? new Date(f.kickoff_at).toISOString() : null,
     status: f.status,
     actualScore: f.actual_score || "",
+    scorerIds: f.scorer_ids,
     actualScorers: Array.isArray(f.actual_scorers)
       ? f.actual_scorers
       : typeof f.actual_scorers === "string"
@@ -210,7 +215,7 @@ export async function getGameweekDetail(
   const fixtureMap = new Map(fixtures.map((f) => [f.id, f]));
   const submittedIds = new Set(subRes.rows.map((s) => s.player_id));
   const submittedAtMap = new Map(
-    subRes.rows.map((s) => [s.player_id, new Date(s.submitted_at).toISOString()])
+    subRes.rows.map((s) => [s.player_id, new Date(s.submitted_at).toISOString()]),
   );
 
   // CRITICAL RULE: Keep other players' predictions strictly hidden until gameweek is locked!
@@ -238,9 +243,11 @@ export async function getGameweekDetail(
       actualScore: fx.actualScore,
       actualScorers: fx.actualScorers,
       overridePoints: row.override_points,
+      scorerId: row.scorer_api_id,
+      actualIds: fx.scorerIds,
     });
 
-    if (breakdown) {
+    if (breakdown && submittedIds.has(row.player_id)) {
       const agg = scoreTotals.get(row.player_id);
       if (agg) {
         agg.points += breakdown.points;
@@ -258,11 +265,11 @@ export async function getGameweekDetail(
       breakdown,
     };
 
-    if (row.player_id === viewer.playerId) {
+    if (row.player_id === viewer.playerId && (!locked || submittedIds.has(row.player_id))) {
       myPredictions[row.fixture_id] = cell;
     }
 
-    if (revealAll) {
+    if (revealAll && submittedIds.has(row.player_id)) {
       allPredictions[row.player_id][row.fixture_id] = cell;
     }
   }
@@ -281,7 +288,10 @@ export async function getGameweekDetail(
         rank: 1,
       };
     })
-    .sort((a, b) => b.points - a.points || b.exactCount - a.exactCount || a.playerName.localeCompare(b.playerName));
+    .sort(
+      (a, b) =>
+        b.points - a.points || b.exactCount - a.exactCount || a.playerName.localeCompare(b.playerName),
+    );
 
   // Competition ranking (1, 1, 3...)
   for (let i = 0; i < standings.length; i++) {
@@ -303,6 +313,7 @@ export async function getGameweekDetail(
     gameweek: {
       weekNumber: gw.week_number,
       season: gw.season,
+      revision: gw.revision,
       deadlineAt: gw.deadline_at ? new Date(gw.deadline_at).toISOString() : null,
       isLocked: locked,
       manualLocked: gw.is_locked,
@@ -319,28 +330,37 @@ export async function getGameweekDetail(
 }
 
 export async function getOverallStandings(): Promise<{
+  scoredWeeks: number[];
   weeks: number[];
   standings: OverallStandingRow[];
 }> {
   const db = await getDb();
   const [players, gwRes, fxRes, predRes] = await Promise.all([
     getAllPlayers(),
-    db.query<{ week_number: number; is_locked: boolean; is_completed: boolean; deadline_at: string | Date | null }>(
-      `SELECT week_number, is_locked, is_completed, deadline_at FROM gameweeks ORDER BY week_number ASC`
-    ),
+    db.query<{
+      week_number: number;
+      is_locked: boolean;
+      is_completed: boolean;
+      deadline_at: string | Date | null;
+    }>(`SELECT week_number, is_locked, is_completed, deadline_at FROM gameweeks ORDER BY week_number ASC`),
     db.query<{
       id: number;
       week_number: number;
       actual_score: string;
       actual_scorers: string[] | string;
-    }>(`SELECT id, week_number, actual_score, actual_scorers FROM fixtures`),
+      scorer_ids: number[] | null;
+    }>(`SELECT id, week_number, actual_score, actual_scorers,scorer_ids FROM fixtures`),
     db.query<{
       fixture_id: number;
       player_id: number;
       predicted_score: string;
       predicted_scorer: string;
       override_points: number | null;
-    }>(`SELECT fixture_id, player_id, predicted_score, predicted_scorer, override_points FROM predictions`),
+      scorer_api_id: number | null;
+    }>(`SELECT p.fixture_id,p.player_id,p.predicted_score,p.predicted_scorer,p.scorer_api_id,p.override_points FROM predictions p
+       JOIN fixtures f ON f.id=p.fixture_id JOIN gameweeks g ON g.week_number=f.week_number
+       JOIN week_submissions s ON s.week_number=g.week_number AND s.player_id=p.player_id
+       WHERE g.is_locked OR g.is_completed OR g.deadline_at <= NOW()`),
   ]);
 
   const fixtureMap = new Map(
@@ -349,13 +369,14 @@ export async function getOverallStandings(): Promise<{
       {
         weekNumber: f.week_number,
         actualScore: f.actual_score || "",
+        scorerIds: f.scorer_ids,
         actualScorers: Array.isArray(f.actual_scorers)
           ? f.actual_scorers
           : typeof f.actual_scorers === "string"
             ? JSON.parse(f.actual_scorers)
             : [],
       },
-    ])
+    ]),
   );
 
   // Determine weeks that have at least one scored result
@@ -385,6 +406,8 @@ export async function getOverallStandings(): Promise<{
       actualScore: fx.actualScore,
       actualScorers: fx.actualScorers,
       overridePoints: pr.override_points,
+      scorerId: pr.scorer_api_id,
+      actualIds: fx.scorerIds,
     });
     if (!bd) continue;
     const wp = playerWeekPts.get(pr.player_id);
@@ -397,9 +420,7 @@ export async function getOverallStandings(): Promise<{
   }
 
   // Count weekly wins across completed weeks (or weeks with all results)
-  const completedWeeks = new Set(
-    gwRes.rows.filter((g) => g.is_completed).map((g) => g.week_number)
-  );
+  const completedWeeks = new Set(gwRes.rows.filter((g) => g.is_completed).map((g) => g.week_number));
   const weeklyWins = new Map<number, number>();
   for (const p of players) weeklyWins.set(p.id, 0);
 
@@ -442,7 +463,12 @@ export async function getOverallStandings(): Promise<{
         weekPoints: wp,
       };
     })
-    .sort((a, b) => b.totalPoints - a.totalPoints || b.weeklyWins - a.weeklyWins || a.playerName.localeCompare(b.playerName));
+    .sort(
+      (a, b) =>
+        b.totalPoints - a.totalPoints ||
+        b.weeklyWins - a.weeklyWins ||
+        a.playerName.localeCompare(b.playerName),
+    );
 
   const leaderPts = rows[0]?.totalPoints || 0;
   for (let i = 0; i < rows.length; i++) {
@@ -454,5 +480,5 @@ export async function getOverallStandings(): Promise<{
     }
   }
 
-  return { weeks, standings: rows };
+  return { weeks, scoredWeeks: [...weeksWithResults], standings: rows };
 }

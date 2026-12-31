@@ -18,8 +18,8 @@ export async function requireSession(): Promise<
   }
   const db = await getDb();
   const res = await db.query<{ id: number; name: string; is_admin: boolean }>(
-    `SELECT id, name, is_admin FROM players WHERE id = $1`,
-    [session.playerId]
+    `SELECT id, name, is_admin FROM players WHERE id = $1 AND session_version = $2`,
+    [session.playerId, session.version ?? 0],
   );
   if (res.rows.length === 0) {
     return { error: NextResponse.json({ error: "Invalid session" }, { status: 401 }) };
