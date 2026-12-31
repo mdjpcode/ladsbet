@@ -1,4 +1,5 @@
 "use client";
+import { Pitch, Kit } from "./Sports";
 
 import { useEffect, useMemo, useState, useRef, useCallback } from "react";
 import {
@@ -296,28 +297,10 @@ export function GameweekView({
 
   return (
     <div>
-      {!gameweeks.some((w) => !w.isLocked) && (
-        <p role="status">
-          No gameweeks open. {session.isAdmin && "Check results and import the next round in Admin."}
-        </p>
-      )}
-      {selectedWeek <= 14 && (
-        <p>
-          Official spreadsheet points are preserved. Scorer highlights are calculated separately and may
-          differ from manual awards.
-        </p>
-      )}
       {/* Header & Gameweek Switcher */}
       <div className="page-header">
         <div>
           <h1 className="page-title">Gameweek {selectedWeek}</h1>
-          <p className="page-subtitle">
-            {detail?.gameweek.isLocked
-              ? detail.gameweek.isCompleted
-                ? "Final results & points breakdown"
-                : "Locked — picks revealed, live/final scoring active"
-              : "Submit your 10 scores & anytime goalscorers before first kickoff"}
-          </p>
         </div>
 
         <div className="wk-controls">
@@ -334,13 +317,14 @@ export function GameweekView({
 
           <select
             id="week-selector"
+            aria-label="Select gameweek"
             className="wk-select"
             value={selectedWeek}
             onChange={(e) => onSelectWeek(Number(e.target.value))}
           >
             {gameweeks.map((gw) => (
               <option key={gw.weekNumber} value={gw.weekNumber}>
-                WK{gw.weekNumber} {gw.isCompleted ? "• Final" : gw.isLocked ? "• Live/Locked" : "• Open"}
+                Week {gw.weekNumber} · {gw.isCompleted ? "Final" : gw.isLocked ? "Locked" : "Open"}
               </option>
             ))}
           </select>
@@ -382,234 +366,206 @@ export function GameweekView({
       ) : !detail.gameweek.isLocked ? (
         /* ================= OPEN GAMEWEEK VIEW (PICKS HIDDEN) ================= */
         <div className="stack">
-          <div className="status-banner open">
-            <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-              <Clock size={17} />
-              <strong>Open for predictions</strong>
-              <span>•</span>
-              <span>Deadline: {formatDeadline(detail.gameweek.deadlineAt)}</span>
-              {countdownText && <span className="badge badge-green">{countdownText}</span>}
+          <Pitch count={completedCount} total={detail.fixtures.length} label="Picks">
+            <div className="pitch-label">
+              <Clock size={16} />
+              {detail.mySubmitted ? "Picks submitted" : "Prediction deadline"}
             </div>
-            <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <EyeOff size={15} />
-              <span>
-                Other players&apos; picks stay hidden until kickoff ({submittedCount}/{totalPlayers}{" "}
-                submitted)
-              </span>
-            </div>
-          </div>
-
-          <div className="surface">
-            <div className="surface-header">
-              <div>
-                <h2 className="surface-title">
-                  {detail.mySubmitted
-                    ? `Your Locked Picks — ${session.playerName}`
-                    : `Enter Your Picks — ${session.playerName}`}
-                </h2>
-                <div className="surface-caption">
-                  {detail.mySubmitted
-                    ? "Submitted and locked. Everyone's picks unlock automatically at first kickoff."
-                    : "Tip: Predicting 0-0 auto-selects NGS (No Goal Scorer) for a 6-point haul if it finishes 0-0."}
-                </div>
+            <h2>{formatDeadline(detail.gameweek.deadlineAt)}</h2>
+            <span>{countdownText}</span>
+          </Pitch>
+          <div className="open-grid">
+            <div className="surface">
+              <div className="surface-header">
+                <h2 className="surface-title">Your picks</h2>
+                <span className="surface-caption">
+                  <EyeOff size={15} /> Private until kickoff
+                </span>
               </div>
-              {detail.mySubmitted ? (
-                <span className="badge badge-green">
-                  <Lock size={12} /> Submitted &amp; Locked
-                </span>
-              ) : (
-                <span className="badge badge-neutral">
-                  {completedCount} / {detail.fixtures.length} complete
-                </span>
+              <div className="fixture-list">
+                {detail.fixtures.map((fx) => {
+                  const pick = draft[fx.id] || { home: "", away: "", scorer: "" };
+                  const homeSquad = squadsByTeam[fx.homeTeam] || [];
+                  const awaySquad = squadsByTeam[fx.awayTeam] || [];
+                  const isZeroZero = pick.home === "0" && pick.away === "0";
+                  const lockedForUser = detail.mySubmitted;
+
+                  return (
+                    <div key={fx.id} className="fixture-row">
+                      <div className="home club">
+                        {fx.homeTeam}
+                        <Kit team={fx.homeTeam} color={teamColorMap[fx.homeTeam]} />
+                      </div>
+                      {/* Score Inputs */}
+                      <div className="score-inputs">
+                        <input
+                          id={`score-home-${fx.id}`}
+                          type="text"
+                          inputMode="numeric"
+                          aria-label={`${fx.homeTeam} score`}
+                          placeholder="–"
+                          className="score-box"
+                          value={pick.home}
+                          disabled={lockedForUser}
+                          onChange={(e) => updateScore(fx.id, "home", e.target.value)}
+                        />
+                        <span className="score-sep">–</span>
+                        <input
+                          id={`score-away-${fx.id}`}
+                          type="text"
+                          inputMode="numeric"
+                          aria-label={`${fx.awayTeam} score`}
+                          placeholder="–"
+                          className="score-box"
+                          value={pick.away}
+                          disabled={lockedForUser}
+                          onChange={(e) => updateScore(fx.id, "away", e.target.value)}
+                        />
+                      </div>
+
+                      <div className="away club">
+                        <Kit team={fx.awayTeam} color={teamColorMap[fx.awayTeam]} />
+                        {fx.awayTeam}
+                      </div>
+                      <div className="scorer">
+                        <select
+                          id={`scorer-${fx.id}`}
+                          aria-label={`Anytime goalscorer for ${fx.homeTeam} vs ${fx.awayTeam}`}
+                          className="select"
+                          value={isZeroZero ? "NGS" : pick.scorer}
+                          disabled={lockedForUser || isZeroZero}
+                          onChange={(e) => updateScorer(fx.id, e.target.value)}
+                        >
+                          <option value="">Anytime scorer</option>
+                          <option value="NGS">No goal scorer</option>
+                          <optgroup label={`${fx.homeTeam} Squad`}>
+                            {homeSquad.map((p) => (
+                              <option key={`h-${p.id}`} value={p.name}>
+                                {p.name}
+                                {p.position ? ` (${p.position[0]})` : ""}
+                              </option>
+                            ))}
+                          </optgroup>
+                          <optgroup label={`${fx.awayTeam} Squad`}>
+                            {awaySquad.map((p) => (
+                              <option key={`a-${p.id}`} value={p.name}>
+                                {p.name}
+                                {p.position ? ` (${p.position[0]})` : ""}
+                              </option>
+                            ))}
+                          </optgroup>
+                          {/* Preserve any previously saved custom/legacy scorer not in current squad */}
+                          {pick.scorer &&
+                            pick.scorer !== "NGS" &&
+                            !homeSquad.some((p) => p.name === pick.scorer) &&
+                            !awaySquad.some((p) => p.name === pick.scorer) && (
+                              <option value={pick.scorer}>{pick.scorer}</option>
+                            )}
+                        </select>
+                      </div>
+
+                      {/* Row readiness indicator */}
+                      <div style={{ textAlign: "right" }}>
+                        {pick.home !== "" &&
+                        pick.away !== "" &&
+                        +pick.home <= 15 &&
+                        +pick.away <= 15 &&
+                        (isZeroZero || pick.scorer.trim().length > 0) ? (
+                          <CheckCircle2 className="complete" aria-label="Ready" size={21} />
+                        ) : (
+                          <span className="incomplete" aria-label="Pending" />
+                        )}
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+
+              {!detail.mySubmitted && (
+                <div
+                  style={{
+                    padding: "16px 20px",
+                    borderTop: "1px solid var(--border-hairline)",
+                    display: "flex",
+                    flexWrap: "wrap",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: 12,
+                    background: "var(--bg-surface)",
+                    borderRadius: "0 0 var(--radius-lg) var(--radius-lg)",
+                  }}
+                >
+                  <span style={{ fontSize: 13, color: "var(--ink-secondary)" }}>
+                    Predictions cannot be changed once submitted.
+                  </span>
+                  <button
+                    id="submit-predictions-btn"
+                    type="button"
+                    className="btn btn-primary"
+                    disabled={!allPicksComplete || saving}
+                    onClick={() => setConfirmOpen(true)}
+                  >
+                    <Send size={15} />
+                    Submit &amp; Lock Picks
+                  </button>
+                </div>
               )}
             </div>
 
-            <div className="fixture-list">
-              {detail.fixtures.map((fx, idx) => {
-                const pick = draft[fx.id] || { home: "", away: "", scorer: "" };
-                const homeSquad = squadsByTeam[fx.homeTeam] || [];
-                const awaySquad = squadsByTeam[fx.awayTeam] || [];
-                const isZeroZero = pick.home === "0" && pick.away === "0";
-                const lockedForUser = detail.mySubmitted;
-
-                return (
-                  <div key={fx.id} className="fixture-row">
-                    {/* Teams */}
-                    <div className="matchup">
-                      <span className="mono" style={{ fontSize: 12, color: "var(--ink-muted)", width: 18 }}>
-                        {idx + 1}.
-                      </span>
-                      <div className="matchup-teams">
-                        <span className="team-label">
-                          <span
-                            className="team-dot"
-                            style={{ background: teamColorMap[fx.homeTeam] || "#444" }}
-                          />
-                          {fx.homeTeam}
-                        </span>
-                        <span className="vs-tag">vs</span>
-                        <span className="team-label">
-                          <span
-                            className="team-dot"
-                            style={{ background: teamColorMap[fx.awayTeam] || "#444" }}
-                          />
-                          {fx.awayTeam}
-                        </span>
-                      </div>
-                    </div>
-
-                    {/* Score Inputs */}
-                    <div className="score-inputs">
-                      <input
-                        id={`score-home-${fx.id}`}
-                        type="text"
-                        inputMode="numeric"
-                        aria-label={`${fx.homeTeam} score`}
-                        placeholder="0"
-                        className="score-box"
-                        value={pick.home}
-                        disabled={lockedForUser}
-                        onChange={(e) => updateScore(fx.id, "home", e.target.value)}
-                      />
-                      <span className="score-sep">–</span>
-                      <input
-                        id={`score-away-${fx.id}`}
-                        type="text"
-                        inputMode="numeric"
-                        aria-label={`${fx.awayTeam} score`}
-                        placeholder="0"
-                        className="score-box"
-                        value={pick.away}
-                        disabled={lockedForUser}
-                        onChange={(e) => updateScore(fx.id, "away", e.target.value)}
-                      />
-                    </div>
-
-                    {/* Scorer Dropdown */}
-                    <div>
-                      <select
-                        id={`scorer-${fx.id}`}
-                        aria-label={`Anytime goalscorer for ${fx.homeTeam} vs ${fx.awayTeam}`}
-                        className="select"
-                        value={isZeroZero ? "NGS" : pick.scorer}
-                        disabled={lockedForUser || isZeroZero}
-                        onChange={(e) => updateScorer(fx.id, e.target.value)}
-                      >
-                        <option value="">Select anytime scorer...</option>
-                        <option value="NGS">NGS — No Goal Scorer (0-0 = 6 pts)</option>
-                        <optgroup label={`${fx.homeTeam} Squad`}>
-                          {homeSquad.map((p) => (
-                            <option key={`h-${p.id}`} value={p.name}>
-                              {p.name}
-                              {p.position ? ` (${p.position[0]})` : ""}
-                            </option>
-                          ))}
-                        </optgroup>
-                        <optgroup label={`${fx.awayTeam} Squad`}>
-                          {awaySquad.map((p) => (
-                            <option key={`a-${p.id}`} value={p.name}>
-                              {p.name}
-                              {p.position ? ` (${p.position[0]})` : ""}
-                            </option>
-                          ))}
-                        </optgroup>
-                        {/* Preserve any previously saved custom/legacy scorer not in current squad */}
-                        {pick.scorer &&
-                          pick.scorer !== "NGS" &&
-                          !homeSquad.some((p) => p.name === pick.scorer) &&
-                          !awaySquad.some((p) => p.name === pick.scorer) && (
-                            <option value={pick.scorer}>{pick.scorer}</option>
-                          )}
-                      </select>
-                    </div>
-
-                    {/* Row readiness indicator */}
-                    <div style={{ textAlign: "right" }}>
-                      {pick.home !== "" &&
-                      pick.away !== "" &&
-                      +pick.home <= 15 &&
-                      +pick.away <= 15 &&
-                      (isZeroZero || pick.scorer.trim().length > 0) ? (
-                        <span className="badge badge-green">Ready</span>
-                      ) : (
-                        <span className="badge badge-neutral">Pending</span>
-                      )}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-
-            {!detail.mySubmitted && (
-              <div
-                style={{
-                  padding: "16px 20px",
-                  borderTop: "1px solid var(--border-hairline)",
-                  display: "flex",
-                  flexWrap: "wrap",
-                  alignItems: "center",
-                  justifyContent: "space-between",
-                  gap: 12,
-                  background: "#fafbf9",
-                  borderRadius: "0 0 var(--radius-lg) var(--radius-lg)",
-                }}
-              >
-                <span style={{ fontSize: 13, color: "var(--ink-secondary)" }}>
-                  Predictions cannot be changed once submitted.
+            {/* Who has submitted (picks stay hidden) */}
+            <div className="surface">
+              <div className="surface-header">
+                <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+                  <Users size={16} />
+                  <h2 className="surface-title">Submissions</h2>
+                </div>
+                <span className="surface-caption">
+                  {submittedCount}/{totalPlayers}
                 </span>
-                <button
-                  id="submit-predictions-btn"
-                  type="button"
-                  className="btn btn-primary"
-                  disabled={!allPicksComplete || saving}
-                  onClick={() => setConfirmOpen(true)}
-                >
-                  <Send size={15} />
-                  Submit &amp; Lock Picks
-                </button>
               </div>
-            )}
-          </div>
-
-          {/* Who has submitted (picks stay hidden) */}
-          <div className="surface">
-            <div className="surface-header">
-              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <Users size={16} />
-                <h2 className="surface-title">Submission Status</h2>
+              <div className="sub-tracker">
+                {detail.submissions.map((s) => (
+                  <span key={s.playerId} className={`sub-chip ${s.submitted ? "done" : ""}`}>
+                    <span className="avatar">
+                      {s.playerName.match(/^Player ([0-9]+)$/)?.[1] ??
+                        s.playerName
+                          .split(" ")
+                          .map((n) => n[0])
+                          .slice(0, 2)
+                          .join("")}
+                    </span>
+                    {s.playerName}
+                    {s.submitted ? (
+                      <CheckCircle2 aria-label="Submitted" size={18} />
+                    ) : (
+                      <Clock aria-label="Pending" size={16} />
+                    )}
+                  </span>
+                ))}
               </div>
-              <span className="surface-caption">
-                {submittedCount} of {totalPlayers} lads locked in
-              </span>
-            </div>
-            <div className="sub-tracker">
-              {detail.submissions.map((s) => (
-                <span key={s.playerId} className={`sub-chip ${s.submitted ? "done" : ""}`}>
-                  {s.submitted ? <CheckCircle2 size={13} /> : <Clock size={13} />}
-                  {s.playerName}
-                </span>
-              ))}
             </div>
           </div>
         </div>
       ) : (
-        /* ================= LOCKED / COMPLETED GAMEWEEK VIEW ================= */
         <div className="stack">
-          <div className={`status-banner ${detail.gameweek.isCompleted ? "completed" : "locked"}`}>
-            <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
-              {detail.gameweek.isCompleted ? <Trophy size={17} /> : <Lock size={17} />}
-              <strong>
-                {detail.gameweek.isCompleted
-                  ? `Gameweek ${detail.gameweek.weekNumber} Complete`
-                  : `Gameweek ${detail.gameweek.weekNumber} Locked — Picks Revealed`}
-              </strong>
-              {weeklyWinners.length > 0 && (
-                <span className="badge badge-gold">
-                  {detail.gameweek.isCompleted ? "Winner: " : "Leading: "}
-                  {weeklyWinners.map((w) => w.playerName).join(" & ")} ({weeklyWinners[0].points} pts)
-                </span>
-              )}
+          <Pitch count={myWeeklyTotal} label="Your pts">
+            <div className="pitch-label">
+              {detail.gameweek.isCompleted ? <Trophy size={16} /> : <Lock size={16} />}
+              {detail.gameweek.isCompleted ? "Full time" : "Picks locked"}
             </div>
+            <h2>
+              {weeklyWinners.length ? weeklyWinners.map((w) => w.playerName).join(" & ") : "Awaiting results"}
+            </h2>
+            <span>
+              {weeklyWinners.length
+                ? (detail.gameweek.isCompleted ? "Winner" : "Leading") +
+                  " · " +
+                  weeklyWinners[0].points +
+                  " pts"
+                : "All picks are now visible"}
+            </span>
+          </Pitch>
+          <div className="view-switch">
             <div className="sub-tabs" role="tablist">
               <button
                 id="tab-wk-overview"
@@ -619,7 +575,7 @@ export function GameweekView({
                 className={`sub-tab ${lockedTab === "overview" ? "active" : ""}`}
                 onClick={() => setLockedTab("overview")}
               >
-                Results &amp; Table
+                Results
               </button>
               <button
                 id="tab-wk-matrix"
@@ -629,7 +585,7 @@ export function GameweekView({
                 className={`sub-tab ${lockedTab === "matrix" ? "active" : ""}`}
                 onClick={() => setLockedTab("matrix")}
               >
-                All 10 Players&apos; Picks
+                All picks
               </button>
             </div>
           </div>
@@ -640,10 +596,8 @@ export function GameweekView({
               <div className="surface">
                 <div className="surface-header">
                   <div>
-                    <h2 className="surface-title">Match Results &amp; Your Picks</h2>
-                    <div className="surface-caption">
-                      {session.playerName}: <strong>{myWeeklyTotal} pts</strong> this week
-                    </div>
+                    <h2 className="surface-title">Match results</h2>
+                    <div className="surface-caption">Your predictions and points</div>
                   </div>
                   {detail.gameweek.lastSyncedAt && (
                     <span className="surface-caption">
@@ -675,18 +629,12 @@ export function GameweekView({
                         <div style={{ minWidth: 0 }}>
                           <div className="matchup-teams">
                             <span className="team-label">
-                              <span
-                                className="team-dot"
-                                style={{ background: teamColorMap[fx.homeTeam] || "#444" }}
-                              />
+                              <Kit team={fx.homeTeam} color={teamColorMap[fx.homeTeam]} />
                               {fx.homeTeam}
                             </span>
                             <span className="actual-score-chip">{fx.actualScore || "vs"}</span>
                             <span className="team-label">
-                              <span
-                                className="team-dot"
-                                style={{ background: teamColorMap[fx.awayTeam] || "#444" }}
-                              />
+                              <Kit team={fx.awayTeam} color={teamColorMap[fx.awayTeam]} />
                               {fx.awayTeam}
                             </span>
                             {fx.status && fx.status !== "FT" && fx.status !== "NS" && (
@@ -737,7 +685,7 @@ export function GameweekView({
               {/* Weekly Leaderboard */}
               <div className="surface">
                 <div className="surface-header">
-                  <h2 className="surface-title">WK{detail.gameweek.weekNumber} Standings</h2>
+                  <h2 className="surface-title">Weekly table</h2>
                   <span className="surface-caption">Points</span>
                 </div>
                 <div className="table-wrap">
@@ -888,6 +836,16 @@ export function GameweekView({
         </div>
       )}
 
+      {selectedWeek <= 14 && (
+        <p className="surface-caption">
+          Official spreadsheet points include manual adjustments. Scorer highlights are calculated separately.
+        </p>
+      )}
+      {!gameweeks.some((w) => !w.isLocked) && (
+        <p className="surface-caption" role="status">
+          No open gameweeks. {session.isAdmin && "Import the next round in Admin."}
+        </p>
+      )}
       {/* Confirm Lock Modal */}
       {confirmOpen && detail && (
         <dialog

@@ -1,4 +1,5 @@
 "use client";
+import { Mark } from "./Sports";
 
 import { useState } from "react";
 import { Lock, ArrowRight } from "lucide-react";
@@ -51,14 +52,10 @@ export function LoginView({ players, onLoggedIn }: LoginViewProps) {
     <main className="login-shell">
       <div className="login-card">
         <div className="login-brand">
-          <div className="brand-mark" aria-hidden="true">
-            LB
-          </div>
+          <Mark />
           <div>
-            <h1 style={{ fontSize: 22, lineHeight: 1.15 }}>Ladsbet 26/27</h1>
-            <p style={{ margin: "2px 0 0", fontSize: 13, color: "var(--ink-muted)" }}>
-              Premier League Prediction League
-            </p>
+            <h1>Ladsbet</h1>
+            <p>Premier League predictions · 2026/27</p>
           </div>
         </div>
 
@@ -87,13 +84,13 @@ export function LoginView({ players, onLoggedIn }: LoginViewProps) {
 
           <div>
             <label htmlFor="login-pin" className="field-label">
-              6-Digit PIN
+              6-digit PIN
             </label>
             <input
               id="login-pin"
               type="password"
               inputMode="numeric"
-              autoComplete="one-time-code"
+              autoComplete="current-password"
               maxLength={6}
               placeholder="••••••"
               className="input pin-input"
@@ -138,10 +135,7 @@ export function LoginView({ players, onLoggedIn }: LoginViewProps) {
           }}
         >
           <Lock size={14} style={{ flexShrink: 0 }} />
-          <span>
-            Predictions stay hidden from everyone else until the gameweek&apos;s first kickoff.
-            Forgotten your PIN? Ask the league admin to reset it.
-          </span>
+          <span>Your picks stay private until kickoff. Ask your league admin if you need a new PIN.</span>
         </div>
       </div>
     </main>
