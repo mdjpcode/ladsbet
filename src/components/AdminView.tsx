@@ -1,5 +1,6 @@
 "use client";
 
+import { PasteResults } from "./PasteResults";
 import { useEffect, useRef, useState } from "react";
 import {
   Check,
@@ -26,6 +27,7 @@ import type {
 } from "@/components/types";
 
 interface AdminViewProps {
+  footballEnabled: boolean;
   session: SessionUser;
   players: PlayerItem[];
   gameweeks: GameweekSummary[];
@@ -44,6 +46,7 @@ function toDatetimeLocalValue(iso: string | null): string {
 }
 
 export function AdminView({
+  footballEnabled,
   session,
   players,
   gameweeks,
@@ -121,7 +124,7 @@ export function AdminView({
   }, [adminWeek]);
 
   async function saveWeekAndScores() {
-    if (!wkDetail) return;
+    if (!wkDetail || wkDetail.gameweek.weekNumber !== adminWeek) return;
     setBusy(true);
     setStatusMsg(null);
     try {
@@ -274,7 +277,7 @@ export function AdminView({
       if (!importFromApi) {
         const filled = newFixtures.filter((f) => f.homeTeam && f.awayTeam);
         if (filled.length !== 10 || !newWeekDeadline) {
-          setStatusMsg({ type: "error", text: "Enter ten fixtures and a deadline or import from the API." });
+          setStatusMsg({ type: "error", text: "Enter ten fixtures and a deadline." });
           setBusy(false);
           return;
         }
@@ -546,7 +549,12 @@ export function AdminView({
                     className="select"
                     style={{ width: 170 }}
                     value={adminWeek}
-                    onChange={(e) => setAdminWeek(Number(e.target.value))}
+                    disabled={busy}
+                    onChange={(e) => {
+                      latest.current++;
+                      setWkDetail(null);
+                      setAdminWeek(Number(e.target.value));
+                    }}
                   >
                     {gameweeks.map((gw) => (
                       <option key={gw.weekNumber} value={gw.weekNumber}>
@@ -573,16 +581,18 @@ export function AdminView({
               </div>
 
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                <button
-                  id="admin-sync-api-btn"
-                  type="button"
-                  className="btn btn-secondary"
-                  disabled={busy}
-                  onClick={syncScoresFromApi}
-                >
-                  <RefreshCw size={15} />
-                  Import final results
-                </button>
+                {footballEnabled && (
+                  <button
+                    id="admin-sync-api-btn"
+                    type="button"
+                    className="btn btn-secondary"
+                    disabled={busy}
+                    onClick={syncScoresFromApi}
+                  >
+                    <RefreshCw size={15} />
+                    Import final results
+                  </button>
+                )}
                 {wkDetail && (
                   <>
                     <button
@@ -608,6 +618,15 @@ export function AdminView({
             </div>
           </div>
 
+          {wkDetail && adminWeek > 14 && wkDetail.gameweek.isLocked && (
+            <PasteResults
+              key={adminWeek}
+              busy={busy}
+              week={wkDetail}
+              edits={fixtureEdits}
+              apply={(rows) => setFixtureEdits((prev) => ({ ...prev, ...rows }))}
+            />
+          )}
           {wkDetail && (
             <div className="surface">
               <div className="surface-header">
@@ -741,7 +760,7 @@ export function AdminView({
             </div>
             <div>
               <label htmlFor="new-wk-deadline" className="field-label">
-                First Kickoff Deadline (optional if importing)
+                First Kickoff Deadline {footballEnabled && "(optional if importing)"}
               </label>
               <input
                 id="new-wk-deadline"
@@ -752,20 +771,22 @@ export function AdminView({
                 onChange={(e) => setNewWeekDeadline(e.target.value)}
               />
             </div>
-            <button
-              type="button"
-              className="btn btn-primary"
-              disabled={busy}
-              onClick={() => createNewGameweek(true)}
-            >
-              <RefreshCw size={15} />
-              Import WK{newWeekNum} from API-Football
-            </button>
+            {footballEnabled && (
+              <button
+                type="button"
+                className="btn btn-primary"
+                disabled={busy}
+                onClick={() => createNewGameweek(true)}
+              >
+                <RefreshCw size={15} />
+                Import WK{newWeekNum} from API-Football
+              </button>
+            )}
           </div>
 
           <div style={{ borderTop: "1px solid var(--border-hairline)", paddingTop: 16 }}>
             <h3 className="surface-title" style={{ marginBottom: 12 }}>
-              Or Enter WK{newWeekNum} Fixtures Manually
+              WK{newWeekNum} Fixtures
             </h3>
             <div className="stack" style={{ gap: 10 }}>
               {newFixtures.map((fx, idx) => (
@@ -842,23 +863,24 @@ export function AdminView({
               <div>
                 <h2 className="surface-title">Scorer Dropdown Squads</h2>
                 <div className="surface-caption">
-                  Pull fresh 2026/27 Premier League squads from API-Football (e.g. after transfer windows) or
-                  add/remove players manually below.
+                  Add or remove players below.
                   {squadsLastRefreshedAt && (
                     <> Last refreshed: {new Date(squadsLastRefreshedAt).toLocaleString("en-GB")}.</>
                   )}
                 </div>
               </div>
-              <button
-                id="admin-refresh-squads-btn"
-                type="button"
-                className="btn btn-primary"
-                disabled={busy}
-                onClick={refreshSquadsFromApi}
-              >
-                <RefreshCw size={15} />
-                Refresh All Squads (API-Football)
-              </button>
+              {footballEnabled && (
+                <button
+                  id="admin-refresh-squads-btn"
+                  type="button"
+                  className="btn btn-primary"
+                  disabled={busy}
+                  onClick={refreshSquadsFromApi}
+                >
+                  <RefreshCw size={15} />
+                  Refresh All Squads (API-Football)
+                </button>
+              )}
             </div>
           </div>
 

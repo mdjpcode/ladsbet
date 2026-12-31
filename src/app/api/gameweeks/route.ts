@@ -12,6 +12,7 @@ export async function GET() {
     const [gameweeks, teamsData] = await Promise.all([getGameweekList(), getTeamsAndSquads()]);
     return NextResponse.json({
       gameweeks,
+      footballEnabled: Boolean(process.env.API_FOOTBALL_KEY?.trim()),
       teams: teamsData.teams,
       squadsByTeam: teamsData.squadsByTeam,
       squadsLastRefreshedAt: teamsData.squadsLastRefreshedAt,

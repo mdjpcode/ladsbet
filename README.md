@@ -12,13 +12,13 @@ Web app for the **Ladsbet 26/27** Premier League prediction league, imported dir
   - `+1 pt` anytime goalscorer (own goals excluded)
   - **`0-0` + `NGS` (No Goal Scorer) = `6 pts`** when a match has no regular goalscorers
 - **Imported 26/27 History:** WK1–WK14 spreadsheet totals and WK15 picks/results pre-loaded, with WK16 fixtures ready to go.
-- **Admin Console:** Import final results from API-Football, refresh all 20 Premier League squads for the scorer dropdowns (plus manual add/remove), create upcoming gameweeks, withdraw cards before lock, and issue replacement PINs.
+- **Admin Console:** Paste finished results from Gemini or Sheets, maintain club squads manually, create upcoming gameweeks, withdraw cards before lock, and issue replacement PINs.
 
 ---
 
 ## Free Hosting Setup on Google Cloud (GCP) — usage dependent
 
-Uses **GCP Cloud Run (Always Free)** for the web app + **Neon** or **Supabase (Free Tier)** for PostgreSQL + **GCP Cloud Scheduler (Always Free)** for scheduled full-time results.
+Uses **GCP Cloud Run (Always Free)** for the web app + **Neon** or **Supabase (Free Tier)** for PostgreSQL. Cloud Scheduler is optional for API-Football users.
 
 ### Step 1: Create a Free PostgreSQL Database (Neon or Supabase)
 1. Sign up free at [neon.tech](https://neon.tech) (choose an **EU** region like `eu-central-1` or `eu-west-2`) or [supabase.com](https://supabase.com).
@@ -41,8 +41,6 @@ cd ladsbet
 
 # 3. Generate random secrets
 SESSION_SECRET=$(openssl rand -hex 32)
-CRON_SECRET=$(openssl rand -hex 24)
-echo "Save your CRON_SECRET for Step 3: $CRON_SECRET"
 
 # 4. Build & deploy to Cloud Run (scales to 0 when idle -> usage dependent)
 gcloud run deploy ladsbet \
@@ -53,7 +51,7 @@ gcloud run deploy ladsbet \
   --max-instances 2 \
   --memory 512Mi \
   --cpu 1 \
-  --set-env-vars "DATABASE_URL=YOUR_NEON_OR_SUPABASE_URL,SESSION_SECRET=$SESSION_SECRET,ADMIN_PLAYER_NAME=Player 01,ADMIN_PIN=YOUR_6_DIGIT_ADMIN_PIN,API_FOOTBALL_KEY=YOUR_API_FOOTBALL_KEY,CRON_SECRET=$CRON_SECRET"
+  --set-env-vars "DATABASE_URL=YOUR_NEON_OR_SUPABASE_URL,SESSION_SECRET=$SESSION_SECRET,ADMIN_PLAYER_NAME=Player 01,ADMIN_PIN=YOUR_6_DIGIT_ADMIN_PIN"
 ```
 
 #### Option B — Continuous Auto-Deploy from GitHub (Cloud Console)
@@ -67,8 +65,8 @@ gcloud run deploy ladsbet \
    - `SESSION_SECRET` — any random 32+ character string
    - `ADMIN_PLAYER_NAME` — `Player 01`
    - `ADMIN_PIN` — your chosen strong 6-digit Admin PIN
-   - `API_FOOTBALL_KEY` — your API-Football v3 key
-   - `CRON_SECRET` — any random string for matchday polling
+   - `API_FOOTBALL_KEY` — optional API-Football v3 key
+   - `CRON_SECRET` — optional random secret for matchday polling
 7. Click **Create**.
 
 ### Step 3: Keep Artifact Registry Under the 0.5 GB Free Tier
@@ -76,6 +74,10 @@ Every deploy stores a container image (~150 MB). Set a cleanup policy once so ol
 1. In GCP Console, open **Artifact Registry -> `cloud-run-source-deploy` -> Edit repository -> Cleanup policies**.
 2. Add a policy to **Keep most recent versions: `2`** (and delete older ones).
 3. Optional peace of mind: set a **£1 monthly budget alert** under **Billing -> Budgets & alerts**.
+
+### Manual results (default)
+
+After lock, open Admin → Scores → Paste results from Gemini or Sheets. Copy the question into Gemini and paste back the reply or six spreadsheet columns without headers. Use home team, away team, FT, home goals, away goals and a comma-separated scorer list. Repeat names for each goal, use OG per own goal and - for 0-0. Check the preview against match reports before saving. No API key or scheduler is needed.
 
 ### Step 4: Schedule full-time results (optional)
 
@@ -98,7 +100,7 @@ gcloud scheduler jobs create http ladsbet-sync-scores \
 ### Step 5: First-Time App Setup
 1. Open your `https://ladsbet-....run.app` URL — the database tables and **WK1–WK16** seed automatically on first visit.
 2. Sign in as **Player 01** using your `ADMIN_PIN`.
-3. Open **Admin -> Squads -> Refresh All Squads (API-Football)** to populate full 2026/27 squads in the scorer dropdowns.
+3. Check **Admin → Squads** and add missing players before opening predictions.
 4. Issue each other player a replacement PIN in Admin. Share it privately when displayed. Existing PINs cannot be retrieved. To reset your own PIN, first appoint another trusted administrator.
 5. Confirm outstanding results and import the next round. The original WK16 deadline has passed.
 

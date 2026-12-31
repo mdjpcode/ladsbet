@@ -21,6 +21,7 @@ export function LadsbetApp() {
   const [gameweeks, setGameweeks] = useState<GameweekSummary[]>([]);
   const [teams, setTeams] = useState<TeamItem[]>([]);
   const [squadsByTeam, setSquadsByTeam] = useState<Record<string, SquadPlayerItem[]>>({});
+  const [footballEnabled, setFootballEnabled] = useState(false);
   const [squadsLastRefreshedAt, setSquadsLastRefreshedAt] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState<ActiveTab>("predictions");
   const [selectedWeek, setSelectedWeek] = useState<number>(16);
@@ -49,6 +50,7 @@ export function LadsbetApp() {
         const gwData = await gwRes.json();
         const list = (gwData.gameweeks || []) as GameweekSummary[];
         setGameweeks(list);
+        setFootballEnabled(gwData.footballEnabled === true);
         setTeams(gwData.teams || []);
         setSquadsByTeam(gwData.squadsByTeam || {});
         setSquadsLastRefreshedAt(gwData.squadsLastRefreshedAt || null);
@@ -230,6 +232,7 @@ export function LadsbetApp() {
 
         {activeTab === "admin" && session.isAdmin && (
           <AdminView
+            footballEnabled={footballEnabled}
             session={session}
             players={players}
             gameweeks={gameweeks}
