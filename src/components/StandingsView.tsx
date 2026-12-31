@@ -57,10 +57,8 @@ export function StandingsView({ session, onOpenWeek }: StandingsViewProps) {
     <div>
       <div className="page-header">
         <div>
-          <h1 className="page-title">26/27 Season Standings</h1>
-          <p className="page-subtitle">
-            WK1–WK14 imported from spreadsheet • Live dynamic scoring from WK15 onward
-          </p>
+          <h1 className="page-title">Standings</h1>
+          <p className="page-subtitle">Premier League · 2026/27</p>
         </div>
       </div>
 

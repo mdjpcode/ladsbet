@@ -68,7 +68,7 @@ export function AdminView({
     Record<number, { score: string; scorers: string; status: string }>
   >({});
 
-  // New Gameweek state
+  // New week state
   const nextAvailableWeek = Math.min(38, (gameweeks[gameweeks.length - 1]?.weekNumber || 16) + 1);
   const [newWeekNum, setNewWeekNum] = useState<number>(nextAvailableWeek);
   const [newWeekDeadline, setNewWeekDeadline] = useState<string>("");
@@ -479,7 +479,7 @@ export function AdminView({
               setStatusMsg(null);
             }}
           >
-            Scores &amp; Locks
+            Scores
           </button>
           <button
             id="admin-tab-newweek"
@@ -492,7 +492,7 @@ export function AdminView({
               setStatusMsg(null);
             }}
           >
-            New Gameweek
+            New week
           </button>
           <button
             id="admin-tab-squads"
@@ -518,7 +518,7 @@ export function AdminView({
               setStatusMsg(null);
             }}
           >
-            Players &amp; PINs
+            Players
           </button>
         </div>
       </div>
@@ -793,15 +793,7 @@ export function AdminView({
             </h3>
             <div className="stack" style={{ gap: 10 }}>
               {newFixtures.map((fx, idx) => (
-                <div
-                  key={idx}
-                  style={{
-                    display: "grid",
-                    gridTemplateColumns: "28px 1fr auto 1fr",
-                    gap: 10,
-                    alignItems: "center",
-                  }}
-                >
+                <div key={idx} className="fixture-editor">
                   <span className="mono" style={{ color: "var(--ink-muted)", fontSize: 12 }}>
                     {idx + 1}.
                   </span>

@@ -1,4 +1,5 @@
 "use client";
+import { Mark } from "./Sports";
 
 import { useCallback, useEffect, useState } from "react";
 import { BookOpen, CalendarCheck, LogOut, Shield, Trophy } from "lucide-react";
@@ -106,6 +107,7 @@ export function LadsbetApp() {
   }
 
   function handleJumpToWeek(wk: number) {
+    window.scrollTo(0, 0);
     setSelectedWeek(wk);
     setActiveTab("predictions");
   }
@@ -119,7 +121,7 @@ export function LadsbetApp() {
   if (booting) {
     return (
       <div className="login-shell">
-        <div style={{ color: "#ffffff", fontFamily: "var(--font-display)", fontSize: 18 }}>
+        <div style={{ color: "var(--ink-primary)", fontFamily: "var(--font-display)", fontSize: 18 }}>
           Loading Ladsbet 26/27...
         </div>
       </div>
@@ -135,18 +137,17 @@ export function LadsbetApp() {
       <header className="topbar">
         <div className="topbar-inner">
           <div className="brand">
-            <div className="brand-mark" aria-hidden="true">
-              LB
-            </div>
+            <Mark />
             <div className="brand-text">
               <span className="brand-title">Ladsbet</span>
               <span className="brand-sub">Season 26/27</span>
             </div>
           </div>
 
-          <nav className="nav-tabs" aria-label="Primary navigation">
+          <nav onClick={() => window.scrollTo(0, 0)} className="nav-tabs" aria-label="Primary navigation">
             <button
               id="nav-predictions"
+              aria-current={activeTab === "predictions" ? "page" : undefined}
               type="button"
               className={`nav-tab ${activeTab === "predictions" ? "active" : ""}`}
               onClick={() => setActiveTab("predictions")}
@@ -156,6 +157,7 @@ export function LadsbetApp() {
             </button>
             <button
               id="nav-standings"
+              aria-current={activeTab === "standings" ? "page" : undefined}
               type="button"
               className={`nav-tab ${activeTab === "standings" ? "active" : ""}`}
               onClick={() => setActiveTab("standings")}
@@ -165,6 +167,7 @@ export function LadsbetApp() {
             </button>
             <button
               id="nav-rules"
+              aria-current={activeTab === "rules" ? "page" : undefined}
               type="button"
               className={`nav-tab ${activeTab === "rules" ? "active" : ""}`}
               onClick={() => setActiveTab("rules")}
@@ -175,6 +178,7 @@ export function LadsbetApp() {
             {session.isAdmin && (
               <button
                 id="nav-admin"
+                aria-current={activeTab === "admin" ? "page" : undefined}
                 type="button"
                 className={`nav-tab ${activeTab === "admin" ? "active" : ""}`}
                 onClick={() => setActiveTab("admin")}
@@ -196,9 +200,10 @@ export function LadsbetApp() {
               className="btn-ghost-inv"
               onClick={handleLogout}
               title="Sign out"
+              aria-label="Sign out"
             >
               <LogOut size={14} />
-              Sign Out
+              <span>Sign out</span>
             </button>
           </div>
         </div>
