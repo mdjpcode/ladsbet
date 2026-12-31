@@ -16,9 +16,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ ok: true, ...result });
   } catch (err) {
     console.error("POST /api/admin/sync error:", err);
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Score sync failed" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Score sync failed" }, { status: 500 });
   }
 }

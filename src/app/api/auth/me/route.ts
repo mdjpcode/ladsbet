@@ -13,8 +13,8 @@ export async function GET() {
     if (session) {
       const db = await getDb();
       const row = await db.query<{ id: number; name: string; is_admin: boolean }>(
-        `SELECT id, name, is_admin FROM players WHERE id = $1`,
-        [session.playerId]
+        `SELECT id, name, is_admin FROM players WHERE id = $1 AND session_version = $2`,
+        [session.playerId, session.version ?? 0],
       );
       if (row.rows.length > 0) {
         activeSession = {
@@ -27,7 +27,11 @@ export async function GET() {
 
     return NextResponse.json({
       session: activeSession,
-      players: players.map((p) => ({ id: p.id, name: p.name, isAdmin: p.isAdmin })),
+      players: players.map((p) => ({
+        id: p.id,
+        name: p.name,
+        isAdmin: activeSession?.isAdmin ? p.isAdmin : false,
+      })),
     });
   } catch (err) {
     console.error("GET /api/auth/me error:", err);

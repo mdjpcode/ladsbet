@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, useRef, useCallback } from "react";
 import {
   CheckCircle2,
   ChevronLeft,
@@ -21,6 +21,7 @@ import type {
 } from "@/components/types";
 
 interface GameweekViewProps {
+  drafts: Map<number, Record<number, DraftPick>>;
   session: SessionUser;
   gameweeks: GameweekSummary[];
   selectedWeek: number;
@@ -30,7 +31,7 @@ interface GameweekViewProps {
   onDataChanged: () => void;
 }
 
-interface DraftPick {
+export interface DraftPick {
   home: string;
   away: string;
   scorer: string;
@@ -58,6 +59,7 @@ function getPtsClass(pts: number): string {
 }
 
 export function GameweekView({
+  drafts,
   session,
   gameweeks,
   selectedWeek,
@@ -82,58 +84,85 @@ export function GameweekView({
     return map;
   }, [teams]);
 
-  async function loadWeek(wk: number) {
-    setLoading(true);
-    setError(null);
-    setSaveMessage(null);
-    try {
-      const res = await fetch(`/api/gameweeks/${wk}`, { cache: "no-store" });
-      const data = await res.json();
-      if (!res.ok) {
-        setError(data.error || "Failed to load gameweek.");
-        return;
-      }
-      const typed = data as GameweekDetail;
-      setDetail(typed);
+  const requestId = useRef(0);
+  const loadWeek = useCallback(
+    async (wk: number, quiet = false) => {
+      const id = ++requestId.current;
+      if (!quiet) setLoading(true);
+      setError(null);
 
-      // Initialize draft from existing myPredictions
-      const nextDraft: Record<number, DraftPick> = {};
-      for (const fx of typed.fixtures) {
-        const existing = typed.myPredictions[fx.id];
-        if (existing && existing.predictedScore) {
-          const [h = "", a = ""] = existing.predictedScore.split("-");
-          nextDraft[fx.id] = {
-            home: h,
-            away: a,
-            scorer: existing.predictedScorer || (h === "0" && a === "0" ? "NGS" : ""),
-          };
-        } else {
-          nextDraft[fx.id] = { home: "", away: "", scorer: "" };
+      try {
+        const res = await fetch(`/api/gameweeks/${wk}`, { cache: "no-store" });
+        if (res.status === 401) {
+          location.reload();
+          return;
         }
+        const data = await res.json();
+        if (id !== requestId.current) return;
+        if (!res.ok || data.gameweek?.weekNumber !== wk) {
+          setError(data.error || "Failed to load gameweek.");
+          return;
+        }
+        const typed = data as GameweekDetail;
+        setDetail(typed);
+
+        // Initialize draft from existing myPredictions
+        const nextDraft: Record<number, DraftPick> = {};
+        for (const fx of typed.fixtures) {
+          const existing = typed.myPredictions[fx.id];
+          if (existing && existing.predictedScore) {
+            const [h = "", a = ""] = existing.predictedScore.split("-");
+            nextDraft[fx.id] = {
+              home: h,
+              away: a,
+              scorer: existing.predictedScorer || (h === "0" && a === "0" ? "NGS" : ""),
+            };
+          } else {
+            nextDraft[fx.id] = { home: "", away: "", scorer: "" };
+          }
+        }
+        if (typed.mySubmitted || typed.gameweek.isLocked) {
+          drafts.delete(wk);
+          setConfirmOpen(false);
+        }
+        setDraft(drafts.get(wk) ?? nextDraft);
+      } catch {
+        if (id === requestId.current) setError("Could not reach server.");
+      } finally {
+        if (id === requestId.current) setLoading(false);
       }
-      setDraft(nextDraft);
-    } catch {
-      setError("Could not reach server.");
-    } finally {
-      setLoading(false);
-    }
-  }
+    },
+    [drafts],
+  );
 
   useEffect(() => {
-    loadWeek(selectedWeek);
-  }, [selectedWeek]);
+    const start = setTimeout(() => loadWeek(selectedWeek), 0);
+    const refresh = () => {
+      if (!document.hidden) loadWeek(selectedWeek, true);
+    };
+    const timer = setInterval(refresh, 60000);
+    window.addEventListener("online", refresh);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      clearTimeout(start);
+      clearInterval(timer);
+      window.removeEventListener("online", refresh);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [selectedWeek, loadWeek]);
 
   // Live countdown to deadline
   useEffect(() => {
     const deadline = detail?.gameweek.deadlineAt;
     if (!deadline || detail?.gameweek.isLocked) {
-      setCountdownText("");
+      queueMicrotask(() => setCountdownText(""));
       return;
     }
     const tick = () => {
       const diff = new Date(deadline).getTime() - Date.now();
       if (diff <= 0) {
         setCountdownText("Deadline passed");
+        loadWeek(selectedWeek, true);
         return;
       }
       const days = Math.floor(diff / 86400000);
@@ -145,13 +174,19 @@ export function GameweekView({
         setCountdownText(`${hrs}h ${mins}m left`);
       }
     };
-    tick();
+    const start = setTimeout(tick, 0);
     const id = setInterval(tick, 30000);
-    return () => clearInterval(id);
-  }, [detail?.gameweek.deadlineAt, detail?.gameweek.isLocked]);
+    return () => {
+      clearTimeout(start);
+      clearInterval(id);
+    };
+  }, [detail?.gameweek.deadlineAt, detail?.gameweek.isLocked, loadWeek, selectedWeek]);
 
   function updateScore(fixtureId: number, side: "home" | "away", rawVal: string) {
-    const clean = rawVal.replace(/\D/g, "").slice(0, 2);
+    const clean = rawVal
+      .replace(/\D/g, "")
+      .slice(0, 2)
+      .replace(/^0(?=\d)/, "");
     setDraft((prev) => {
       const curr = prev[fixtureId] || { home: "", away: "", scorer: "" };
       const next = { ...curr, [side]: clean };
@@ -171,11 +206,15 @@ export function GameweekView({
     }));
   }
 
+  useEffect(() => {
+    if (detail && !detail.gameweek.isLocked && !detail.mySubmitted && Object.keys(draft).length)
+      drafts.set(selectedWeek, draft);
+  }, [draft, detail, drafts, selectedWeek]);
   const allPicksComplete = useMemo(() => {
     if (!detail) return false;
     return detail.fixtures.every((fx) => {
       const d = draft[fx.id];
-      if (!d || d.home === "" || d.away === "") return false;
+      if (!d || d.home === "" || d.away === "" || +d.home > 15 || +d.away > 15) return false;
       if (d.home === "0" && d.away === "0") return true;
       return d.scorer.trim().length > 0;
     });
@@ -185,7 +224,7 @@ export function GameweekView({
     if (!detail) return 0;
     return detail.fixtures.filter((fx) => {
       const d = draft[fx.id];
-      if (!d || d.home === "" || d.away === "") return false;
+      if (!d || d.home === "" || d.away === "" || +d.home > 15 || +d.away > 15) return false;
       if (d.home === "0" && d.away === "0") return true;
       return d.scorer.trim().length > 0;
     }).length;
@@ -212,6 +251,10 @@ export function GameweekView({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ picks }),
       });
+      if (res.status === 401) {
+        location.reload();
+        return;
+      }
       const data = await res.json();
       if (!res.ok) {
         setError(data.error || "Could not submit predictions.");
@@ -219,6 +262,7 @@ export function GameweekView({
         return;
       }
       setConfirmOpen(false);
+      drafts.delete(selectedWeek);
       setSaveMessage("Predictions submitted and locked for Gameweek " + detail.gameweek.weekNumber + ".");
       await loadWeek(detail.gameweek.weekNumber);
       onDataChanged();
@@ -240,10 +284,7 @@ export function GameweekView({
 
   const myWeeklyTotal = useMemo(() => {
     if (!detail) return 0;
-    return Object.values(detail.myPredictions).reduce(
-      (sum, cell) => sum + (cell.breakdown?.points || 0),
-      0
-    );
+    return Object.values(detail.myPredictions).reduce((sum, cell) => sum + (cell.breakdown?.points || 0), 0);
   }, [detail]);
 
   const weeklyWinners = useMemo(() => {
@@ -255,6 +296,17 @@ export function GameweekView({
 
   return (
     <div>
+      {!gameweeks.some((w) => !w.isLocked) && (
+        <p role="status">
+          No gameweeks open. {session.isAdmin && "Check results and import the next round in Admin."}
+        </p>
+      )}
+      {selectedWeek <= 14 && (
+        <p>
+          Official spreadsheet points are preserved. Scorer highlights are calculated separately and may
+          differ from manual awards.
+        </p>
+      )}
       {/* Header & Gameweek Switcher */}
       <div className="page-header">
         <div>
@@ -288,8 +340,7 @@ export function GameweekView({
           >
             {gameweeks.map((gw) => (
               <option key={gw.weekNumber} value={gw.weekNumber}>
-                WK{gw.weekNumber}{" "}
-                {gw.isCompleted ? "• Final" : gw.isLocked ? "• Live/Locked" : "• Open"}
+                WK{gw.weekNumber} {gw.isCompleted ? "• Final" : gw.isLocked ? "• Live/Locked" : "• Open"}
               </option>
             ))}
           </select>
@@ -309,7 +360,7 @@ export function GameweekView({
 
       {error && (
         <div className="status-banner error">
-          <span>{error}</span>
+          <span role="alert">{error}</span>
         </div>
       )}
 
@@ -322,7 +373,9 @@ export function GameweekView({
         </div>
       )}
 
-      {loading || !detail ? (
+      {!loading && !detail ? (
+        <button onClick={() => loadWeek(selectedWeek)}>Retry</button>
+      ) : loading || !detail ? (
         <div className="surface surface-padded" style={{ color: "var(--ink-muted)" }}>
           Loading Gameweek {selectedWeek}...
         </div>
@@ -383,10 +436,7 @@ export function GameweekView({
                   <div key={fx.id} className="fixture-row">
                     {/* Teams */}
                     <div className="matchup">
-                      <span
-                        className="mono"
-                        style={{ fontSize: 12, color: "var(--ink-muted)", width: 18 }}
-                      >
+                      <span className="mono" style={{ fontSize: 12, color: "var(--ink-muted)", width: 18 }}>
                         {idx + 1}.
                       </span>
                       <div className="matchup-teams">
@@ -477,6 +527,8 @@ export function GameweekView({
                     <div style={{ textAlign: "right" }}>
                       {pick.home !== "" &&
                       pick.away !== "" &&
+                      +pick.home <= 15 &&
+                      +pick.away <= 15 &&
                       (isZeroZero || pick.scorer.trim().length > 0) ? (
                         <span className="badge badge-green">Ready</span>
                       ) : (
@@ -532,10 +584,7 @@ export function GameweekView({
             </div>
             <div className="sub-tracker">
               {detail.submissions.map((s) => (
-                <span
-                  key={s.playerId}
-                  className={`sub-chip ${s.submitted ? "done" : ""}`}
-                >
+                <span key={s.playerId} className={`sub-chip ${s.submitted ? "done" : ""}`}>
                   {s.submitted ? <CheckCircle2 size={13} /> : <Clock size={13} />}
                   {s.playerName}
                 </span>
@@ -546,9 +595,7 @@ export function GameweekView({
       ) : (
         /* ================= LOCKED / COMPLETED GAMEWEEK VIEW ================= */
         <div className="stack">
-          <div
-            className={`status-banner ${detail.gameweek.isCompleted ? "completed" : "locked"}`}
-          >
+          <div className={`status-banner ${detail.gameweek.isCompleted ? "completed" : "locked"}`}>
             <div style={{ display: "flex", alignItems: "center", gap: 10, flexWrap: "wrap" }}>
               {detail.gameweek.isCompleted ? <Trophy size={17} /> : <Lock size={17} />}
               <strong>
@@ -559,8 +606,7 @@ export function GameweekView({
               {weeklyWinners.length > 0 && (
                 <span className="badge badge-gold">
                   {detail.gameweek.isCompleted ? "Winner: " : "Leading: "}
-                  {weeklyWinners.map((w) => w.playerName).join(" & ")} ({weeklyWinners[0].points}{" "}
-                  pts)
+                  {weeklyWinners.map((w) => w.playerName).join(" & ")} ({weeklyWinners[0].points} pts)
                 </span>
               )}
             </div>
@@ -635,9 +681,7 @@ export function GameweekView({
                               />
                               {fx.homeTeam}
                             </span>
-                            <span className="actual-score-chip">
-                              {fx.actualScore || "vs"}
-                            </span>
+                            <span className="actual-score-chip">{fx.actualScore || "vs"}</span>
                             <span className="team-label">
                               <span
                                 className="team-dot"
@@ -713,10 +757,7 @@ export function GameweekView({
                     </thead>
                     <tbody>
                       {detail.standings.map((row) => (
-                        <tr
-                          key={row.playerId}
-                          className={row.playerId === session.playerId ? "row-me" : ""}
-                        >
+                        <tr key={row.playerId} className={row.playerId === session.playerId ? "row-me" : ""}>
                           <td className="mono" style={{ fontWeight: 700 }}>
                             {row.rank === 1 && row.points > 0 ? (
                               <span style={{ color: "var(--accent-gold)" }}>1</span>
@@ -727,10 +768,7 @@ export function GameweekView({
                           <td style={{ fontWeight: 600 }}>
                             {row.playerName}
                             {row.playerId === session.playerId && (
-                              <span
-                                className="badge badge-green"
-                                style={{ marginLeft: 7, fontSize: 10 }}
-                              >
+                              <span className="badge badge-green" style={{ marginLeft: 7, fontSize: 10 }}>
                                 You
                               </span>
                             )}
@@ -852,12 +890,19 @@ export function GameweekView({
 
       {/* Confirm Lock Modal */}
       {confirmOpen && detail && (
-        <div className="modal-backdrop" role="dialog" aria-modal="true">
+        <dialog
+          aria-label="Confirm predictions"
+          ref={(el) => {
+            if (el && !el.open) el.showModal();
+          }}
+          onCancel={() => setConfirmOpen(false)}
+          style={{ padding: 0, border: 0, margin: "auto", maxWidth: "95vw" }}
+        >
           <div className="modal-card">
             <h3 style={{ fontSize: 19, marginBottom: 8 }}>Lock Your WK{selectedWeek} Picks?</h3>
             <p style={{ fontSize: 14, color: "var(--ink-secondary)", margin: "0 0 18px" }}>
-              Once submitted, your predictions are locked and cannot be edited (per Ladsbet rules).
-              Everyone else&apos;s picks remain hidden until first kickoff.
+              Once submitted, your predictions are locked and cannot be edited (per Ladsbet rules). Everyone
+              else&apos;s picks remain hidden until first kickoff.
             </p>
             <div style={{ display: "flex", justifyContent: "flex-end", gap: 10 }}>
               <button
@@ -879,7 +924,7 @@ export function GameweekView({
               </button>
             </div>
           </div>
-        </div>
+        </dialog>
       )}
     </div>
   );

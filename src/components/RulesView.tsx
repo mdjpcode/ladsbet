@@ -67,29 +67,29 @@ export function RulesView() {
             }}
           >
             <li>
-              <strong>Before First Kickoff:</strong> All 10 predictions must be submitted before
-              the first fixture of the gameweek kicks off.
+              <strong>Before First Kickoff:</strong> All 10 predictions must be submitted before the first
+              fixture of the gameweek kicks off.
             </li>
             <li>
-              <strong>Hidden Picks:</strong> Nobody can see anyone else&apos;s picks until the
-              gameweek deadline locks.
+              <strong>Hidden Picks:</strong> Nobody can see anyone else&apos;s picks until the gameweek
+              deadline locks.
             </li>
             <li>
-              <strong>Locked on Submission:</strong> Predictions cannot be changed once submitted
-              (the league admin can unlock an entry in genuine emergencies).
+              <strong>Locked on Submission:</strong> Predictions cannot be changed once submitted (the league
+              admin can unlock an entry in genuine emergencies).
             </li>
             <li>
               <strong>0-0 &amp; NGS Rule:</strong> Predicting <code>0-0</code> automatically selects{" "}
-              <code>NGS</code> (No Goal Scorer). If the match finishes with no regular goalscorers,
-              you score <strong>6 points</strong> (2 outcome + 3 exact + 1 NGS).
+              <code>NGS</code> (No Goal Scorer). An exact 0-0 earns six points. In an own-goal-only 1-0, a 0-0
+              prediction earns one NGS point. NGS may also be selected with other scores.
             </li>
             <li>
-              <strong>Own Goals:</strong> Own goals count toward the final match scoreline, but do
-              not award anytime goalscorer points.
+              <strong>Own Goals:</strong> Own goals count toward the final match scoreline, but do not award
+              anytime goalscorer points.
             </li>
             <li>
-              <strong>Season Import:</strong> Gameweeks 1–14 preserve the verified manual totals
-              from the league spreadsheet; Gameweek 15 onward calculate dynamically.
+              <strong>Season Import:</strong> Gameweeks 1–14 preserve the verified manual totals from the
+              league spreadsheet; Gameweek 15 onward calculate dynamically.
             </li>
           </ul>
         </div>

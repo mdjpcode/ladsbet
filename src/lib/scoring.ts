@@ -17,8 +17,8 @@ export interface ScoreBreakdown {
 }
 
 export function parseScore(raw: string | null | undefined): ParsedScore | null {
-  if (!raw) return null;
-  const cleaned = raw.trim().replace(/\s+/g, "");
+  if (!raw || typeof raw !== "string" || raw.length > 12) return null;
+  const cleaned = raw.trim().replace(/[–—−]/g, "-").replace(/\s+/g, "");
   const match = cleaned.match(/^(\d+)-(\d+)$/);
   if (!match) return null;
   return {
@@ -65,7 +65,7 @@ export function isNgsSelection(scorer: string | null | undefined): boolean {
 export function didScorerHit(
   predictedScorer: string | null | undefined,
   predictedScore: string | null | undefined,
-  actualScorers: string[]
+  actualScorers: string[],
 ): boolean {
   const cleanActuals = (actualScorers || [])
     .map((s) => s.trim())
@@ -108,6 +108,7 @@ export function didScorerHit(
       predTokens.length >= 2 &&
       actTokens.length >= 2 &&
       predTokens.slice(1).join(" ") === actTokens.slice(1).join(" ") &&
+      (predTokens[0].length === 1 || actTokens[0].length === 1) &&
       predTokens[0][0] === actTokens[0][0]
     ) {
       return true;
@@ -123,6 +124,8 @@ export function scorePrediction(input: {
   actualScore: string | null | undefined;
   actualScorers: string[];
   overridePoints?: number | null;
+  scorerId?: number | null;
+  actualIds?: number[] | null;
 }): ScoreBreakdown | null {
   const actual = parseScore(input.actualScore);
   const predicted = parseScore(input.predictedScore);
@@ -173,7 +176,10 @@ export function scorePrediction(input: {
     }
   }
 
-  const scorerHit = didScorerHit(input.predictedScorer, input.predictedScore, input.actualScorers);
+  const scorerHit =
+    input.scorerId != null && input.actualIds != null
+      ? input.actualIds.includes(input.scorerId)
+      : didScorerHit(input.predictedScorer, input.predictedScore, input.actualScorers);
   const scorerPoints = scorerHit ? 1 : 0;
 
   return {

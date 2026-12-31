@@ -36,7 +36,7 @@ export async function POST(request: Request) {
         `INSERT INTO squad_players (team_id, name, position)
          VALUES ($1, $2, $3)
          ON CONFLICT (team_id, name) DO UPDATE SET position = COALESCE(EXCLUDED.position, squad_players.position)`,
-        [teamId, name, position]
+        [teamId, name, position],
       );
       const updated = await getTeamsAndSquads();
       return NextResponse.json({ ok: true, ...updated });
@@ -55,9 +55,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Unknown action" }, { status: 400 });
   } catch (err) {
     console.error("POST /api/admin/squads error:", err);
-    return NextResponse.json(
-      { error: err instanceof Error ? err.message : "Squad update failed" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Squad update failed" }, { status: 500 });
   }
 }

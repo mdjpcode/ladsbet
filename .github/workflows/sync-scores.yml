@@ -2,10 +2,12 @@ name: Sync Matchday Scores
 
 on:
   schedule:
-    # Polls every 15 minutes during Premier League match windows (Fri/Sat/Sun/Mon 11:00–23:00 UTC)
-    - cron: "*/15 11-23 * * 5,6,0,1"
+    # Polls every 15 minutes during Premier League match windows (Daily 11:00–23:00 UTC)
+    - cron: "*/15 11-23 * * *"
   workflow_dispatch:
 
+permissions: {}
+concurrency: matchday-sync
 jobs:
   sync-scores:
     runs-on: ubuntu-latest
@@ -16,5 +18,6 @@ jobs:
             echo "Set LADSBET_APP_URL and CRON_SECRET in GitHub repo secrets to enable auto-polling."
             exit 0
           fi
-          curl -fsS -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+          test -n "${{ secrets.CRON_SECRET }}"
+          curl --max-time 120 -fsS -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
             "${{ secrets.LADSBET_APP_URL }}/api/cron/sync"

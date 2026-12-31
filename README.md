@@ -4,7 +4,7 @@ Web app for the **Ladsbet 26/27** Premier League prediction league, imported dir
 
 ## Key Features
 
-- **Non-guessable 6-digit PIN login** per player (`scrypt`-hashed for login + AES-256-GCM encrypted at rest so Admins can view/copy all 10 PINs anytime).
+- **Reset-only six-digit PINs** with salted scrypt hashes, shared login limits and session invalidation on reset.
 - **Hidden picks until first kickoff:** Players submit their 10 scores and anytime goalscorers via club squad dropdowns; everyone else's picks stay hidden server-side until the gameweek locks.
 - **Official scoring rules:**
   - `+2 pts` correct result (Home / Away / Draw)
@@ -12,11 +12,11 @@ Web app for the **Ladsbet 26/27** Premier League prediction league, imported dir
   - `+1 pt` anytime goalscorer (own goals excluded)
   - **`0-0` + `NGS` (No Goal Scorer) = `6 pts`** when a match has no regular goalscorers
 - **Imported 26/27 History:** WK1–WK14 spreadsheet totals and WK15 live picks/results pre-loaded, with WK16 fixtures ready to go.
-- **Admin Console:** Sync live/final scores from API-Football, refresh all 20 Premier League squads for the scorer dropdowns (plus manual add/remove), create upcoming gameweeks, override locked cards, and view/rotate player PINs.
+- **Admin Console:** Sync live/final scores from API-Football, refresh all 20 Premier League squads for the scorer dropdowns (plus manual add/remove), create upcoming gameweeks, withdraw cards before lock, and issue replacement PINs.
 
 ---
 
-## Free Hosting Setup on Google Cloud (GCP) — £0/month
+## Free Hosting Setup on Google Cloud (GCP) — usage dependent
 
 Uses **GCP Cloud Run (Always Free)** for the web app + **Neon** or **Supabase (Free Tier)** for PostgreSQL + **GCP Cloud Scheduler (Always Free)** for 15-minute matchday score polling.
 
@@ -44,7 +44,7 @@ SESSION_SECRET=$(openssl rand -hex 32)
 CRON_SECRET=$(openssl rand -hex 24)
 echo "Save your CRON_SECRET for Step 3: $CRON_SECRET"
 
-# 4. Build & deploy to Cloud Run (scales to 0 when idle -> £0/month)
+# 4. Build & deploy to Cloud Run (scales to 0 when idle -> usage dependent)
 gcloud run deploy ladsbet \
   --source . \
   --region europe-west1 \
@@ -53,7 +53,7 @@ gcloud run deploy ladsbet \
   --max-instances 2 \
   --memory 512Mi \
   --cpu 1 \
-  --set-env-vars "DATABASE_URL=YOUR_NEON_OR_SUPABASE_URL,SESSION_SECRET=$SESSION_SECRET,ADMIN_PLAYER_NAME=Michael Power,ADMIN_PIN=YOUR_6_DIGIT_ADMIN_PIN,API_FOOTBALL_KEY=YOUR_API_FOOTBALL_KEY,CRON_SECRET=$CRON_SECRET"
+  --set-env-vars "DATABASE_URL=YOUR_NEON_OR_SUPABASE_URL,SESSION_SECRET=$SESSION_SECRET,ADMIN_PLAYER_NAME=Player 01,ADMIN_PIN=YOUR_6_DIGIT_ADMIN_PIN,API_FOOTBALL_KEY=YOUR_API_FOOTBALL_KEY,CRON_SECRET=$CRON_SECRET"
 ```
 
 #### Option B — Continuous Auto-Deploy from GitHub (Cloud Console)
@@ -65,7 +65,7 @@ gcloud run deploy ladsbet \
 6. Under **Variables & Secrets**, add:
    - `DATABASE_URL` — your Neon or Supabase Postgres connection string
    - `SESSION_SECRET` — any random 32+ character string
-   - `ADMIN_PLAYER_NAME` — `Michael Power`
+   - `ADMIN_PLAYER_NAME` — `Player 01`
    - `ADMIN_PIN` — your chosen strong 6-digit Admin PIN
    - `API_FOOTBALL_KEY` — your API-Football v3 key
    - `CRON_SECRET` — any random string for matchday polling
@@ -83,7 +83,7 @@ GCP gives you **3 Always Free Cloud Scheduler jobs/month**. In Cloud Shell, repl
 ```bash
 gcloud scheduler jobs create http ladsbet-sync-scores \
   --location europe-west1 \
-  --schedule "*/15 11-23 * * 5,6,0,1" \
+  --schedule "*/15 11-23 * * *" \
   --time-zone "Europe/London" \
   --uri "YOUR_CLOUD_RUN_URL/api/cron/sync" \
   --http-method GET \
@@ -94,9 +94,20 @@ gcloud scheduler jobs create http ladsbet-sync-scores \
 
 ### Step 5: First-Time App Setup
 1. Open your `https://ladsbet-....run.app` URL — the database tables and **WK1–WK16** seed automatically on first visit.
-2. Sign in as **Michael Power** using your `ADMIN_PIN`.
+2. Sign in as **Player 01** using your `ADMIN_PIN`.
 3. Open **Admin -> Squads -> Refresh All Squads (API-Football)** to populate full 2026/27 squads in the scorer dropdowns.
-4. Open **Admin -> Players & PINs** to see all 10 generated PINs and use **Copy DM** to WhatsApp each lad theirs.
+4. Issue each other player a replacement PIN in Admin. Share it privately when displayed. Existing PINs cannot be retrieved. To reset your own PIN, first appoint another trusted administrator.
+5. Confirm outstanding results and import the next round. The original WK16 deadline has passed.
+
+## Upgrade and operational checks
+
+Back up the database and test restoration in staging before switching revisions. Avoid mixed old and new instances. First startup migrates tables, removes reversible PIN copies and removes the database signing secret when an external one is configured. Existing PIN hashes and names remain. Users must sign in again. Keep SESSION_SECRET stable and at least 32 characters. Remote PostgreSQL requires verified TLS. Supply a strong ADMIN_PIN for a new production install.
+
+The public seed uses numbered aliases in original roster order. For a new private install set LEAGUE_PLAYERS_JSON to a JSON array of ten distinct names in that same order and ADMIN_PLAYER_NAME to the intended member. Existing databases ignore the bootstrap list. Never commit the mapping. Older Git history retains names. Review repository visibility and historical data separately.
+
+Published rounds need ten fixtures, twenty distinct teams and a deadline. A revealed round stays locked. Withdrawing an entry before the deadline removes its points unless it is resubmitted. Weeks 1–14 are read only. Manual results take precedence over automatic sync. Run only one scheduler, monitor non-success responses and check fixture changes before kickoff. Reconcile delayed or disputed events manually.
+
+Run npm ci, npm run lint, npm run build and npm test on Node 22. The integration test uses a disposable standalone server and PGlite. Verify the staging totals of 2,039 for WK1–14 before enabling imports.
 
 ---
 
@@ -108,3 +119,6 @@ npm run dev
 ```
 
 When `DATABASE_URL` is unset locally, the app automatically runs an embedded local PostgreSQL database in `./data/ladsbet-pg` and writes the initially generated 6-digit PINs to `./data/initial-pins.txt` (gitignored).
+
+
+The GitHub check runs the same lifecycle against a disposable PostgreSQL 16 service. Use /api/health for liveness and /api/ready for database readiness. The latter can trigger initialisation. Allow time for the first import and check for 503 responses before routing traffic.

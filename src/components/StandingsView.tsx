@@ -10,6 +10,7 @@ interface StandingsViewProps {
 }
 
 export function StandingsView({ session, onOpenWeek }: StandingsViewProps) {
+  const [scoredWeeks, setScoredWeeks] = useState<number[]>([]);
   const [weeks, setWeeks] = useState<number[]>([]);
   const [standings, setStandings] = useState<OverallStanding[]>([]);
   const [loading, setLoading] = useState(true);
@@ -17,14 +18,19 @@ export function StandingsView({ session, onOpenWeek }: StandingsViewProps) {
 
   useEffect(() => {
     async function load() {
-      setLoading(true);
+      setError(null);
       try {
         const res = await fetch("/api/standings", { cache: "no-store" });
+        if (res.status === 401) {
+          location.reload();
+          return;
+        }
         const data = await res.json();
         if (!res.ok) {
           setError(data.error || "Failed to load standings.");
           return;
         }
+        setScoredWeeks(data.scoredWeeks || []);
         setWeeks(data.weeks || []);
         setStandings(data.standings || []);
       } catch {
@@ -34,14 +40,17 @@ export function StandingsView({ session, onOpenWeek }: StandingsViewProps) {
       }
     }
     load();
+    const timer = setInterval(() => {
+      if (!document.hidden) load();
+    }, 60000);
+    return () => clearInterval(timer);
   }, []);
 
   const leader = standings[0];
   const me = standings.find((s) => s.playerId === session.playerId);
-  const scoredWeeks = weeks.filter((w) => standings.some((s) => (s.weekPoints[w] || 0) > 0));
   const bestSingleWeek = standings.reduce(
     (best, row) => (row.bestWeek > best.pts ? { pts: row.bestWeek, name: row.playerName } : best),
-    { pts: 0, name: "—" }
+    { pts: 0, name: "—" },
   );
 
   return (
@@ -72,7 +81,12 @@ export function StandingsView({ session, onOpenWeek }: StandingsViewProps) {
             <div className="kpi-card">
               <div className="kpi-label">League Leader</div>
               <div className="kpi-value" style={{ fontSize: 20 }}>
-                {leader ? leader.playerName : "—"}
+                {leader
+                  ? standings
+                      .filter((r) => r.rank === 1)
+                      .map((r) => r.playerName)
+                      .join(" & ")
+                  : "—"}
               </div>
               <div className="kpi-meta">{leader ? `${leader.totalPoints} pts` : ""}</div>
             </div>
@@ -124,17 +138,10 @@ export function StandingsView({ session, onOpenWeek }: StandingsViewProps) {
                   {standings.map((row) => {
                     const last5 = scoredWeeks.slice(-5);
                     return (
-                      <tr
-                        key={row.playerId}
-                        className={row.playerId === session.playerId ? "row-me" : ""}
-                      >
+                      <tr key={row.playerId} className={row.playerId === session.playerId ? "row-me" : ""}>
                         <td className="mono" style={{ fontWeight: 700 }}>
                           {row.rank <= 3 ? (
-                            <span
-                              className={`badge ${
-                                row.rank === 1 ? "badge-gold" : "badge-neutral"
-                              }`}
-                            >
+                            <span className={`badge ${row.rank === 1 ? "badge-gold" : "badge-neutral"}`}>
                               {row.rank}
                             </span>
                           ) : (
@@ -144,10 +151,7 @@ export function StandingsView({ session, onOpenWeek }: StandingsViewProps) {
                         <td style={{ fontWeight: 600 }}>
                           {row.playerName}
                           {row.playerId === session.playerId && (
-                            <span
-                              className="badge badge-green"
-                              style={{ marginLeft: 8, fontSize: 10 }}
-                            >
+                            <span className="badge badge-green" style={{ marginLeft: 8, fontSize: 10 }}>
                               You
                             </span>
                           )}
@@ -211,7 +215,9 @@ export function StandingsView({ session, onOpenWeek }: StandingsViewProps) {
             <div className="surface-header">
               <div>
                 <h2 className="surface-title">Week-by-Week Points Ledger</h2>
-                <div className="surface-caption">Click any gameweek header to view its matches &amp; picks</div>
+                <div className="surface-caption">
+                  Click any gameweek header to view its matches &amp; picks
+                </div>
               </div>
             </div>
             <div className="table-wrap">
@@ -245,10 +251,7 @@ export function StandingsView({ session, onOpenWeek }: StandingsViewProps) {
                 </thead>
                 <tbody>
                   {standings.map((row) => (
-                    <tr
-                      key={row.playerId}
-                      className={row.playerId === session.playerId ? "row-me" : ""}
-                    >
+                    <tr key={row.playerId} className={row.playerId === session.playerId ? "row-me" : ""}>
                       <td className="sticky-col" style={{ fontWeight: 600 }}>
                         {row.playerName}
                       </td>

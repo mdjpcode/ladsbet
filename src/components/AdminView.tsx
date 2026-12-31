@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Check,
   Copy,
@@ -58,25 +58,22 @@ export function AdminView({
 
   // Scores & Locks state
   const defaultWk =
-    gameweeks.find((g) => !g.isCompleted)?.weekNumber ??
-    gameweeks[gameweeks.length - 1]?.weekNumber ??
-    16;
+    gameweeks.find((g) => !g.isCompleted)?.weekNumber ?? gameweeks[gameweeks.length - 1]?.weekNumber ?? 16;
   const [adminWeek, setAdminWeek] = useState<number>(defaultWk);
-  const [wkDetail, setWkDetail] = useState<GameweekDetail | null>(null);
+  const [loaded, setWkDetail] = useState<GameweekDetail | null>(null);
+  const wkDetail = loaded?.gameweek.weekNumber === adminWeek ? loaded : null;
+  const latest = useRef(0);
   const [deadlineInput, setDeadlineInput] = useState("");
   const [fixtureEdits, setFixtureEdits] = useState<
     Record<number, { score: string; scorers: string; status: string }>
   >({});
 
   // New Gameweek state
-  const nextAvailableWeek = Math.min(
-    38,
-    (gameweeks[gameweeks.length - 1]?.weekNumber || 16) + 1
-  );
+  const nextAvailableWeek = Math.min(38, (gameweeks[gameweeks.length - 1]?.weekNumber || 16) + 1);
   const [newWeekNum, setNewWeekNum] = useState<number>(nextAvailableWeek);
   const [newWeekDeadline, setNewWeekDeadline] = useState<string>("");
   const [newFixtures, setNewFixtures] = useState<Array<{ homeTeam: string; awayTeam: string }>>(
-    Array.from({ length: 10 }, () => ({ homeTeam: "", awayTeam: "" }))
+    Array.from({ length: 10 }, () => ({ homeTeam: "", awayTeam: "" })),
   );
 
   // Squads state
@@ -89,34 +86,17 @@ export function AdminView({
   const [showPins, setShowPins] = useState(true);
   const [copiedId, setCopiedId] = useState<number | null>(null);
 
-  async function loadAdminPins() {
-    try {
-      const res = await fetch("/api/admin/pins", { cache: "no-store" });
-      if (!res.ok) return;
-      const data = (await res.json()) as {
-        players?: Array<{ playerId: number; pin: string | null }>;
-      };
-      const next: Record<number, string | null> = {};
-      for (const p of data.players || []) {
-        next[p.playerId] = p.pin;
-      }
-      setPinMap(next);
-    } catch {
-      // handled silently
-    }
-  }
-
   useEffect(() => {
-    if (tab === "pins") {
-      loadAdminPins();
-    }
+    if (tab !== "pins") queueMicrotask(() => setPinMap({}));
   }, [tab]);
 
   async function loadAdminWeek(wk: number) {
+    const seq = ++latest.current;
     try {
       const res = await fetch(`/api/gameweeks/${wk}`, { cache: "no-store" });
-      if (!res.ok) return;
+      if (!res.ok) throw new Error();
       const data = (await res.json()) as GameweekDetail;
+      if (seq !== latest.current) return;
       setWkDetail(data);
       setDeadlineInput(toDatetimeLocalValue(data.gameweek.deadlineAt));
       const edits: Record<number, { score: string; scorers: string; status: string }> = {};
@@ -129,12 +109,18 @@ export function AdminView({
       }
       setFixtureEdits(edits);
     } catch {
-      // handled silently
+      if (seq === latest.current) {
+        setWkDetail(null);
+        setStatusMsg({ type: "error", text: "Could not load week. Retry by selecting it again." });
+      }
     }
   }
 
   useEffect(() => {
-    loadAdminWeek(adminWeek);
+    const timer = setTimeout(() => loadAdminWeek(adminWeek), 0);
+    return () => {
+      clearTimeout(timer);
+    };
   }, [adminWeek]);
 
   async function saveWeekAndScores() {
@@ -142,24 +128,36 @@ export function AdminView({
     setBusy(true);
     setStatusMsg(null);
     try {
-      const fixturesPayload = wkDetail.fixtures.map((fx) => {
-        const ed = fixtureEdits[fx.id];
-        return {
-          id: fx.id,
-          actualScore: ed?.score.trim() || "",
-          actualScorers: (ed?.scorers || "")
-            .split(",")
-            .map((s) => s.trim())
-            .filter(Boolean),
-          status: ed?.score.trim() ? ed.status || "FT" : "NS",
-        };
-      });
+      const fixturesPayload = wkDetail.fixtures
+        .filter((f) => {
+          const e = fixtureEdits[f.id];
+          return (
+            e &&
+            (e.score !== f.actualScore || e.scorers !== f.actualScorers.join(", ") || e.status !== f.status)
+          );
+        })
+        .map((fx) => {
+          const ed = fixtureEdits[fx.id];
+          return {
+            id: fx.id,
+            actualScore: ed?.score.trim() || "",
+            actualScorers: (ed?.scorers || "")
+              .split(",")
+              .map((s) => s.trim())
+              .filter(Boolean),
+            status: ed?.score.trim() ? (ed.status === "NS" ? "FT" : ed.status) : "NS",
+          };
+        });
 
       const res = await fetch(`/api/gameweeks/${adminWeek}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          deadlineAt: deadlineInput ? new Date(deadlineInput).toISOString() : null,
+          revision: wkDetail.gameweek.revision,
+          deadlineAt:
+            deadlineInput && deadlineInput !== toDatetimeLocalValue(wkDetail.gameweek.deadlineAt)
+              ? new Date(deadlineInput).toISOString()
+              : undefined,
           fixtures: fixturesPayload,
         }),
       });
@@ -185,7 +183,7 @@ export function AdminView({
       const res = await fetch(`/api/gameweeks/${adminWeek}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ [field]: value }),
+        body: JSON.stringify({ [field]: value, revision: wkDetail?.gameweek.revision }),
       });
       const data = await res.json();
       if (!res.ok) {
@@ -205,6 +203,8 @@ export function AdminView({
       });
       await loadAdminWeek(adminWeek);
       await onRefreshGlobal();
+    } catch {
+      setStatusMsg({ type: "error", text: "Request failed. Reload and check the latest state." });
     } finally {
       setBusy(false);
     }
@@ -238,6 +238,7 @@ export function AdminView({
   }
 
   async function unlockPlayerSubmission(playerId: number, playerName: string) {
+    if (!window.confirm("Withdraw this card? It must be resubmitted before kickoff to count.")) return;
     setBusy(true);
     setStatusMsg(null);
     try {
@@ -260,6 +261,8 @@ export function AdminView({
         text: `Unlocked ${playerName}'s WK${adminWeek} card so they can resubmit.`,
       });
       await loadAdminWeek(adminWeek);
+    } catch {
+      setStatusMsg({ type: "error", text: "Request failed. Reload and check the latest state." });
     } finally {
       setBusy(false);
     }
@@ -276,8 +279,8 @@ export function AdminView({
       };
       if (!importFromApi) {
         const filled = newFixtures.filter((f) => f.homeTeam && f.awayTeam);
-        if (filled.length === 0) {
-          setStatusMsg({ type: "error", text: "Add at least one fixture or import from API." });
+        if (filled.length !== 10 || !newWeekDeadline) {
+          setStatusMsg({ type: "error", text: "Enter ten fixtures and a deadline or import from the API." });
           setBusy(false);
           return;
         }
@@ -298,8 +301,13 @@ export function AdminView({
         text: `Gameweek ${data.weekNumber} created with ${data.count} fixtures.`,
       });
       await onRefreshGlobal();
+      setNewWeekNum(Math.min(38, data.weekNumber + 1));
+      setNewFixtures(Array.from({ length: 10 }, () => ({ homeTeam: "", awayTeam: "" })));
+      setNewWeekDeadline("");
       setAdminWeek(data.weekNumber);
       setTab("scores");
+    } catch {
+      setStatusMsg({ type: "error", text: "Request failed. Reload and check the latest state." });
     } finally {
       setBusy(false);
     }
@@ -324,6 +332,8 @@ export function AdminView({
         text: `Refreshed ${data.result.teamsUpdated} club squads (${data.result.playersUpserted} players loaded).`,
       });
       await onRefreshGlobal();
+    } catch {
+      setStatusMsg({ type: "error", text: "Request failed. Reload and check the latest state." });
     } finally {
       setBusy(false);
     }
@@ -354,6 +364,8 @@ export function AdminView({
       setNewSquadName("");
       setStatusMsg({ type: "ok", text: `Added ${newSquadName.trim()} to ${team.name}.` });
       await onRefreshGlobal();
+    } catch {
+      setStatusMsg({ type: "error", text: "Request failed. Reload and check the latest state." });
     } finally {
       setBusy(false);
     }
@@ -375,43 +387,40 @@ export function AdminView({
       }
       setStatusMsg({ type: "ok", text: `Removed ${name} from ${selectedTeamName}.` });
       await onRefreshGlobal();
+    } catch {
+      setStatusMsg({ type: "error", text: "Request failed. Reload and check the latest state." });
     } finally {
       setBusy(false);
     }
   }
 
-  async function regeneratePin(playerId?: number) {
+  async function regeneratePin(playerId: number) {
+    if (!window.confirm("Reset this player's PIN and sign them out?")) return;
     setBusy(true);
-    setStatusMsg(null);
     try {
       const res = await fetch("/api/admin/pins", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(
-          playerId
-            ? { action: "regenerate_one", playerId }
-            : { action: "regenerate_all" }
-        ),
+        body: JSON.stringify({ action: "regenerate_one", playerId }),
       });
       const data = await res.json();
-      if (!res.ok) {
-        setStatusMsg({ type: "error", text: data.error || "Could not generate PIN." });
-        return;
-      }
-      await loadAdminPins();
+      if (!res.ok) throw new Error();
+      setPinMap({ [playerId]: data.pin });
+      setCopiedId(null);
       setShowPins(true);
       setStatusMsg({
         type: "ok",
-        text: playerId
-          ? "Generated new 6-digit PIN and updated the table below."
-          : "Generated fresh 6-digit PINs for all 10 players.",
+        text: "Share this replacement now. Leaving this tab hides it permanently.",
       });
+    } catch {
+      setStatusMsg({ type: "error", text: "Reset failed. Check the account before retrying." });
     } finally {
       setBusy(false);
     }
   }
 
   async function toggleAdminRole(playerId: number, nextVal: boolean) {
+    if (!window.confirm("Change this role and invalidate existing sessions?")) return;
     setBusy(true);
     setStatusMsg(null);
     try {
@@ -427,14 +436,21 @@ export function AdminView({
       }
       setStatusMsg({ type: "ok", text: "Updated admin permissions." });
       await onRefreshGlobal();
+    } catch {
+      setStatusMsg({ type: "error", text: "Request failed. Reload and check the latest state." });
     } finally {
       setBusy(false);
     }
   }
 
-  function copyPinMessage(p: { playerId: number; playerName: string; pin: string }) {
+  async function copyPinMessage(p: { playerId: number; playerName: string; pin: string }) {
     const msg = `Ladsbet 26/27 — Hi ${p.playerName.split(" ")[0]}, your private 6-digit login PIN is: ${p.pin}`;
-    navigator.clipboard?.writeText(msg);
+    try {
+      await navigator.clipboard.writeText(msg);
+    } catch {
+      setStatusMsg({ type: "error", text: "Copy failed. Select the replacement PIN manually." });
+      return;
+    }
     setCopiedId(p.playerId);
     setTimeout(() => setCopiedId(null), 2000);
   }
@@ -555,6 +571,7 @@ export function AdminView({
                     type="datetime-local"
                     className="input"
                     style={{ width: 225 }}
+                    disabled={!wkDetail || wkDetail.gameweek.isLocked}
                     value={deadlineInput}
                     onChange={(e) => setDeadlineInput(e.target.value)}
                   />
@@ -577,11 +594,11 @@ export function AdminView({
                     <button
                       type="button"
                       className="btn btn-secondary"
-                      disabled={busy}
-                      onClick={() => toggleWeekFlag("isLocked", !wkDetail.gameweek.manualLocked)}
+                      disabled={busy || wkDetail.gameweek.isLocked}
+                      onClick={() => toggleWeekFlag("isLocked", true)}
                     >
                       {wkDetail.gameweek.isLocked ? <Unlock size={15} /> : <Lock size={15} />}
-                      {wkDetail.gameweek.isLocked ? "Unlock Picks" : "Lock & Reveal Picks"}
+                      {wkDetail.gameweek.isLocked ? "Picks revealed" : "Lock & Reveal Picks"}
                     </button>
                     <button
                       type="button"
@@ -603,8 +620,8 @@ export function AdminView({
                 <div>
                   <h2 className="surface-title">WK{adminWeek} Actual Scores &amp; Goalscorers</h2>
                   <div className="surface-caption">
-                    Enter scores as <code>2-1</code> and comma-separated regular goalscorers (leave
-                    scorers blank for <code>0-0</code> so <code>NGS</code> awards +1 pt = 6 pts).
+                    Enter scores as <code>2-1</code> and comma-separated regular goalscorers (leave scorers
+                    blank for <code>0-0</code> so <code>NGS</code> awards +1 pt = 6 pts).
                   </div>
                 </div>
                 <button
@@ -642,6 +659,7 @@ export function AdminView({
                               type="text"
                               className="input mono"
                               placeholder="e.g. 2-1"
+                              aria-label={fx.homeTeam + " v " + fx.awayTeam + " score"}
                               value={ed.score}
                               onChange={(e) =>
                                 setFixtureEdits((prev) => ({
@@ -656,6 +674,7 @@ export function AdminView({
                               type="text"
                               className="input"
                               placeholder="e.g. Haaland, Palmer"
+                              aria-label={fx.homeTeam + " v " + fx.awayTeam + " scorers"}
                               value={ed.scorers}
                               onChange={(e) =>
                                 setFixtureEdits((prev) => ({
@@ -668,6 +687,7 @@ export function AdminView({
                           <td>
                             <select
                               className="select"
+                              aria-label={fx.homeTeam + " v " + fx.awayTeam + " status"}
                               value={ed.status}
                               onChange={(e) =>
                                 setFixtureEdits((prev) => ({
@@ -696,8 +716,8 @@ export function AdminView({
                 Unlock a Player&apos;s Submitted Card (Override)
               </h3>
               <p className="surface-caption" style={{ margin: "0 0 12px" }}>
-                If someone accidentally submitted early for WK{adminWeek}, unlock their card so they
-                can edit and resubmit before kickoff.
+                If someone accidentally submitted early for WK{adminWeek}, unlock their card so they can edit
+                and resubmit before kickoff. A withdrawn card scores nothing until resubmitted.
               </p>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                 {wkDetail.submissions.filter((s) => s.submitted).length === 0 ? (
@@ -787,10 +807,11 @@ export function AdminView({
                   </span>
                   <select
                     className="select"
+                    aria-label={"Match " + (idx + 1) + " homeTeam"}
                     value={fx.homeTeam}
                     onChange={(e) =>
                       setNewFixtures((prev) =>
-                        prev.map((row, i) => (i === idx ? { ...row, homeTeam: e.target.value } : row))
+                        prev.map((row, i) => (i === idx ? { ...row, homeTeam: e.target.value } : row)),
                       )
                     }
                   >
@@ -804,10 +825,11 @@ export function AdminView({
                   <span className="vs-tag">vs</span>
                   <select
                     className="select"
+                    aria-label={"Match " + (idx + 1) + " awayTeam"}
                     value={fx.awayTeam}
                     onChange={(e) =>
                       setNewFixtures((prev) =>
-                        prev.map((row, i) => (i === idx ? { ...row, awayTeam: e.target.value } : row))
+                        prev.map((row, i) => (i === idx ? { ...row, awayTeam: e.target.value } : row)),
                       )
                     }
                   >
@@ -852,8 +874,8 @@ export function AdminView({
               <div>
                 <h2 className="surface-title">Scorer Dropdown Squads</h2>
                 <div className="surface-caption">
-                  Pull fresh 2026/27 Premier League squads from API-Football (e.g. after transfer
-                  windows) or add/remove players manually below.
+                  Pull fresh 2026/27 Premier League squads from API-Football (e.g. after transfer windows) or
+                  add/remove players manually below.
                   {squadsLastRefreshedAt && (
                     <> Last refreshed: {new Date(squadsLastRefreshedAt).toLocaleString("en-GB")}.</>
                   )}
@@ -931,8 +953,8 @@ export function AdminView({
                 Add Player to {selectedTeamName}
               </h3>
               <p className="surface-caption" style={{ margin: "0 0 14px" }}>
-                Use this anytime a new signing or academy debutant needs to appear in the scorer
-                dropdown immediately.
+                Use this anytime a new signing or academy debutant needs to appear in the scorer dropdown
+                immediately.
               </p>
               <form onSubmit={addManualSquadPlayer} className="stack" style={{ gap: 12 }}>
                 <div>
@@ -985,10 +1007,10 @@ export function AdminView({
           <div className="surface">
             <div className="surface-header">
               <div>
-                <h2 className="surface-title">Players &amp; Non-Guessable PINs</h2>
+                <h2 className="surface-title">Players &amp; PIN resets</h2>
                 <div className="surface-caption">
-                  Admin-only view of every player&apos;s current 6-digit PIN (encrypted at rest).
-                  Use Copy DM to send a lad their PIN on WhatsApp.
+                  Existing PINs are private. Only a newly issued replacement is shown once. Use Copy DM to
+                  send a lad their PIN on WhatsApp.
                 </div>
               </div>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
@@ -1000,16 +1022,6 @@ export function AdminView({
                 >
                   {showPins ? <EyeOff size={15} /> : <Eye size={15} />}
                   {showPins ? "Hide PINs" : "Show All PINs"}
-                </button>
-                <button
-                  id="regen-all-pins-btn"
-                  type="button"
-                  className="btn btn-secondary"
-                  disabled={busy}
-                  onClick={() => regeneratePin()}
-                >
-                  <KeyRound size={15} />
-                  Regenerate All 10 PINs
                 </button>
               </div>
             </div>
@@ -1032,10 +1044,7 @@ export function AdminView({
                         <td style={{ fontWeight: 600 }}>
                           {p.name}
                           {p.id === session.playerId && (
-                            <span
-                              className="badge badge-green"
-                              style={{ marginLeft: 8, fontSize: 10 }}
-                            >
+                            <span className="badge badge-green" style={{ marginLeft: 8, fontSize: 10 }}>
                               You
                             </span>
                           )}
@@ -1063,7 +1072,7 @@ export function AdminView({
                               {showPins ? currentPin : "••••••"}
                             </span>
                           ) : (
-                            <span className="surface-caption">Click New PIN to set</span>
+                            <span className="surface-caption">Private</span>
                           )}
                         </td>
                         <td style={{ textAlign: "right" }}>
@@ -1087,7 +1096,7 @@ export function AdminView({
                             <button
                               type="button"
                               className="btn btn-secondary btn-sm"
-                              disabled={busy}
+                              disabled={busy || p.id === session.playerId}
                               onClick={() => regeneratePin(p.id)}
                             >
                               <KeyRound size={13} />
